@@ -84,7 +84,7 @@ Configurar uma combinação incompatível resulta em erros de validação imedia
 1. **Campanha:** `objective: "OUTCOME_AWARENESS"` (Reach & Frequency, a compra reservada, é outro tipo de compra).
 2. **AdSet:** `optimization_goal: "REACH"` ou `"IMPRESSIONS"`, `destination_type` indefinido, sem `promoted_object`.
 3. **Teto de frequência** (`frequency_control_specs`) é configuração do conjunto de Alcance e se decide **antes de ligar**, porque depois que o conjunto entrega ele não aceita edição (`graph-receitas.md` §5). Formato: `[{"event": "IMPRESSIONS", "interval_days": 7, "max_frequency": 2, "type": "CAP"}]`.
-   - O gasto máximo possível é mais ou menos público × teto × CPM. Num público pequeno, o teto vira o limite do gasto, e o conjunto fica abaixo do orçamento sem erro nenhum. Num público grande, o teto não aperta. Antes de culpar o teto por subentrega, compare a frequência real com ele.
+   - Antes de culpar o teto por subentrega, compare a frequência real com ele.
 4. **Pixel:** conjunto de Alcance não otimiza para o pixel, então cada anúncio leva `tracking_specs` explícito (SKILL.md, seção 2).
 5. Segmentação de menores de idade: `graph-receitas.md` §10.
 
