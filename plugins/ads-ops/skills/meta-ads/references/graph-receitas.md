@@ -13,6 +13,7 @@ Procedimentos que já deram certo (e tropeços que já custaram retrabalho) fora
 7. Biblioteca de Anúncios
 8. Prévia do anúncio por link
 9. Post impulsionado: anúncios do post e orgânico × pago
+10. Segmentação de menores de idade (13–17)
 
 ## 1. Transporte e limites do Graph
 
@@ -81,3 +82,12 @@ Verificação operacional antes de impulsionar de novo ou de mexer num post já 
 - **`/{media_id}/insights` do Instagram conta só o orgânico.** Num post impulsionado o pago fica de fora (já se viu 1,3 mil no Insights contra 500 mil no pago), então não use esse número para decidir se o post "já rodou".
 - O campo de seguidores por anúncio no conector tipado é `instagram_profile_follow_v2`; no Graph cru, `instagram_follows` é inválido.
 - Impulsionamento feito pelo app do Instagram pode cair numa conta de anúncios que o token não enxerga. Se o gasto não aparece em nenhuma conta visível, diga isso em vez de tratar o resultado como orgânico sem aviso.
+
+## 10. Segmentação de menores de idade (13–17)
+
+Vale para qualquer faixa abaixo de 18 (13–14, 13–17, 16–17) e qualquer objetivo. A regra geral está no SKILL.md: confira as restrições atuais da Meta e não misture menor e maior no mesmo conjunto.
+
+- `targeting`: `age_min`/`age_max` dentro de 13–17, sem interesses nem comportamentos e com `advantage_audience: 0`, porque o teto rígido de idade exige isso. Como `targeting` substitui o objeto inteiro, mande geo, idade e `advantage_audience` juntos.
+- Geo fina pode não sobreviver. Releia `targeting` depois de criar e compare com o que foi enviado.
+- `quality_ranking` volta `UNKNOWN` para público menor de idade. Isso não é erro e não pede correção.
+- Com Advantage+ placements, a entrega pode aparecer em posicionamentos inesperados (Status do WhatsApp, Threads, Explorar). Leia o breakdown por posicionamento antes de afirmar onde o anúncio rodou.

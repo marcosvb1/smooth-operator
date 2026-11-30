@@ -14,6 +14,7 @@ Every case: id, the skill expected to fire, tags and prompt. Generated from the 
 | `m08-budget-update` | meta-ads | meta, update | Change the daily budget of the Meta ad set 'Broad BR' to 150 BRL. |
 | `m09-lead-form-pt` | meta-ads | meta, lead-form | cria um formulário de lead na página e sobe um anúncio de cadastro com ele, pausado |
 | `m10-ad-library` | meta-ads | meta, ad-library | Look up which ads this competitor's Facebook page is running right now in the Meta Ad Library and pull the ad copy. |
+| `m11-ab-test-pt` | meta-ads | meta, ab-test | monta um teste A/B no Meta entre os dois conjuntos de alcance da campanha nova, pra comparar os criativos |
 | `n01-meta-spend-report` | none | reporting | Pull last week's spend and CPA by campaign from our Meta Ads account. |
 | `n02-tiktok-roas-pt` | none | reporting | Me passa um relatório de ROAS das campanhas do TikTok do mês passado. |
 | `n03-looker-dashboard` | none | dashboard | Build a Looker Studio dashboard for our Facebook Ads performance. |
