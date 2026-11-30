@@ -85,9 +85,9 @@ Verificação operacional antes de impulsionar de novo ou de mexer num post já 
 
 ## 10. Segmentação de menores de idade (13–17)
 
-Vale para qualquer faixa abaixo de 18 (13–14, 13–17, 16–17) e qualquer objetivo. A regra geral está no SKILL.md: confira as restrições atuais da Meta e não misture menor e maior no mesmo conjunto.
+Vale para qualquer faixa abaixo de 18 (13–14, 13–17, 16–17). **Nem todo objetivo aceita menores:** a Meta limita os objetivos, as otimizações e os posicionamentos disponíveis para esse público. Confira as regras atuais antes de montar o plano e nunca presuma que um objetivo serve só porque serve para maiores. A regra geral está no SKILL.md: não misture menor e maior no mesmo conjunto.
 
-- **Público pequeno limita a entrega em qualquer tipo de campanha**, não só em Alcance. Com menores isso aparece mais porque as restrições da Meta já encolhem o público. Subentrega aí é limitação da ferramenta, não defeito do objetivo: o caminho é contornar pela segmentação e pela geo, não trocar de objetivo.
+- **Público pequeno limita a entrega em qualquer tipo de campanha**, não só em Alcance. Com menores isso aparece mais porque as restrições da Meta já encolhem o público. Subentrega aí é limitação da ferramenta, não defeito da campanha: contorne pela segmentação e pela geo, dentro dos objetivos que a Meta libera para menores.
 - Além das regras da plataforma, a comunicação com menores segue a regulação do país (no Brasil, o ECA e as normas de publicidade para crianças e adolescentes). Isso vale para criativo, copy e oferta, não só para o targeting: se o plano tocar nisso, sinalize ao usuário antes de subir.
 
 - `targeting`: `age_min`/`age_max` dentro de 13–17, sem interesses nem comportamentos e com `advantage_audience: 0`, porque o teto rígido de idade exige isso. Como `targeting` substitui o objeto inteiro, mande geo, idade e `advantage_audience` juntos.
