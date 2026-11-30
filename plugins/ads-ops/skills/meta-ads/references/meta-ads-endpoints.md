@@ -229,7 +229,7 @@ POST /{ad_id}
 
 {
   "name": "Novo nome",
-  "status": "ACTIVE",
+  "status": "PAUSED",
   "access_token": TOKEN
 }
 ```
@@ -256,7 +256,7 @@ POST /{campaign_id}/copies
 **Parâmetros:**
 | Parâmetro | Tipo | Descrição |
 |-----------|------|-----------|
-| `deep_copy` | boolean | Copia adsets e ads filhos (max 3 sync, 51 async) |
+| `deep_copy` | boolean | Copia adsets e ads filhos (síncrono só com menos de 3 objetos filhos; assíncrono até 51) |
 | `rename_strategy` | enum | `DEEP_RENAME`, `ONLY_TOP_LEVEL_RENAME`, `NO_RENAME` |
 | `rename_prefix` | string | Prefixo do nome |
 | `rename_suffix` | string | Sufixo do nome (default: "- Copy") |
@@ -304,7 +304,7 @@ POST /{adset_id}/copies
 | Parâmetro | Tipo | Descrição |
 |-----------|------|-----------|
 | `campaign_id` | numeric string | Campanha destino (opcional, default = mesma) |
-| `deep_copy` | boolean | Copia ads filhos (max 3 sync, 51 async) |
+| `deep_copy` | boolean | Copia ads filhos (síncrono só com menos de 3 objetos filhos; assíncrono até 51) |
 | `rename_strategy` | enum | `DEEP_RENAME`, `ONLY_TOP_LEVEL_RENAME`, `NO_RENAME` |
 | `rename_prefix` | string | Prefixo do nome |
 | `rename_suffix` | string | Sufixo do nome (default: "- Copy") |

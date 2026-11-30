@@ -1,6 +1,6 @@
 ---
 type: tool_used
 tool: Skill
-input_match: '"skill"\s*:\s*"(?:[\w-]+:)?meta-ads-upload"'
+input_match: '"skill"\s*:\s*"(?:[\w-]+:)?meta-ads"'
 min: 1
 ---

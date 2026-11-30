@@ -20,7 +20,7 @@ Configurar uma combinação incompatível resulta em erros de validação imedia
 | **Leads em Formulário Nativo** | `OUTCOME_LEADS` | `LEAD_GENERATION` *(ou `QUALITY_LEAD`)* | `ON_AD` | `{"page_id": "..."}` | `SIGN_UP` com `lead_gen_form_id` + link `https://fb.me/` |
 | **Leads em Landing Page** | `OUTCOME_LEADS` | `OFFSITE_CONVERSIONS` | `WEBSITE` | `{"pixel_id": "...", "custom_event_type": "LEAD"}` | `SIGN_UP`, `LEARN_MORE` + `website_url` |
 | **Tráfego para Site / LP** | `OUTCOME_TRAFFIC` | `LANDING_PAGE_VIEWS` *(requer Pixel)* ou `LINK_CLICKS` | `WEBSITE` | *Opcional* (Pixel para LPV) | `LEARN_MORE` + `website_url` |
-| **Visitas ao Perfil do Instagram** | `OUTCOME_TRAFFIC` | `PROFILE_VISIT` *(nunca VISIT_INSTAGRAM_PROFILE)* | `INSTAGRAM_PROFILE` | *Nenhum* | CTA `VIEW_INSTAGRAM_PROFILE` (somente URL HTTPS normal) |
+| **Visitas ao Perfil do Instagram** | `OUTCOME_TRAFFIC` | `VISIT_INSTAGRAM_PROFILE` *(entregou em conta real, conferido em 2026-11)* | `INSTAGRAM_PROFILE` | `{"page_id": "..."}` | CTA `VIEW_INSTAGRAM_PROFILE` (somente URL HTTPS normal) |
 | **Mensagens no WhatsApp (CTWA)** | `OUTCOME_ENGAGEMENT` *(ou OUTCOME_LEADS)* | `CONVERSATIONS` | `WHATSAPP` | `{"page_id": "..."}` | `WHATSAPP_MESSAGE` *(ou `LEARN_MORE` apontando app_destination)* |
 | **Mensagens no Instagram Direct** | `OUTCOME_ENGAGEMENT` | `CONVERSATIONS` | `INSTAGRAM_DIRECT` | `{"page_id": "...", "instagram_profile_id": "..."}` | `SEND_MESSAGE` para Direct |
 | **Mensagens no Messenger** | `OUTCOME_ENGAGEMENT` | `CONVERSATIONS` | `MESSENGER` | `{"page_id": "..."}` | `SEND_MESSAGE` |
@@ -83,9 +83,10 @@ Configurar uma combinação incompatível resulta em erros de validação imedia
 ### C. Tráfego para o Perfil do Instagram
 1. **Campanha:** `objective: "OUTCOME_TRAFFIC"`.
 2. **AdSet:**
-   - `optimization_goal: "PROFILE_VISIT"`.
+   - `optimization_goal: "VISIT_INSTAGRAM_PROFILE"`.
    - `destination_type: "INSTAGRAM_PROFILE"`.
-   - ⚠️ **Gotcha Histórico:** O antigo optimization goal `VISIT_INSTAGRAM_PROFILE` foi descontinuado pela Meta. AdSets configurados com o valor legado nascem `ACTIVE`, mas registram R$ 0 de entrega e nenhuma impressão. A rota oficial e ativa exige `OUTCOME_TRAFFIC` + `PROFILE_VISIT` + `INSTAGRAM_PROFILE`.
+   - `promoted_object: {"page_id": "<PAGE_ID>"}`.
+   - Conferido ao vivo em 2026-11: conjuntos com `VISIT_INSTAGRAM_PROFILE` + `INSTAGRAM_PROFILE` entregaram normalmente (milhares de impressões cada). Uma versão anterior desta referência dizia que esse goal tinha sido descontinuado e mandava usar `PROFILE_VISIT`; isso não se confirmou. Se a Meta recusar o goal, leia um conjunto vivo de visita ao perfil da mesma conta e copie o que ele usa.
 3. **AdCreative:**
    - O CTA do criativo deve usar `call_to_action: {"type": "VIEW_INSTAGRAM_PROFILE", "value": {"link": "https://instagram.com/<perfil>"}}`.
    - O valor do link aceita **apenas URL HTTPS padrão**. Enviar deep link (`app_link`) quebra o anúncio com o erro de subcode `1346001` (`WITH_ISSUES`).
