@@ -86,7 +86,6 @@ Configurar uma combinação incompatível resulta em erros de validação imedia
 3. **Teto de frequência** (`frequency_control_specs`) é configuração do conjunto de Alcance e se decide **antes de ligar**, porque depois que o conjunto entrega ele não aceita edição (`graph-receitas.md` §5). Formato: `[{"event": "IMPRESSIONS", "interval_days": 7, "max_frequency": 2, "type": "CAP"}]`.
    - Antes de culpar o teto por subentrega, compare a frequência real com ele.
 4. **Pixel:** conjunto de Alcance não otimiza para o pixel, então cada anúncio leva `tracking_specs` explícito (SKILL.md, seção 2).
-5. Segmentação de menores de idade: `graph-receitas.md` §10.
 
 ### D. Tráfego para o Perfil do Instagram
 1. **Campanha:** `objective: "OUTCOME_TRAFFIC"`.

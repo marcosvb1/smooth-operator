@@ -64,7 +64,7 @@ Rotas mudam: conector some entre sessões, webhook novo vira default, conta que 
 
 ## 2. Montar o payload
 
-Leia a referência da entidade antes de escrever qualquer chamada: `references/meta-ads-endpoints.md` (endpoints e payloads), `references/adset-objectives-destinations.md` (objetivo × optimization goal × destination × promoted object), `references/bid-strategies.md` (`bid_strategy`, CBO × ABO, subentrega), `references/placement-targeting.md` (posicionamentos), `references/recursos-nativos.md` (teste A/B e outros recursos acima dos objetivos) e `references/graph-receitas.md` (transporte e limites do Graph, anunciante verificado no Brasil, tráfego para o perfil, formulário de lead, teto de frequência, menores de idade). Os templates em `templates/` mostram o shape de cada job.
+Leia a referência da entidade antes de escrever qualquer chamada: `references/meta-ads-endpoints.md` (endpoints e payloads), `references/adset-objectives-destinations.md` (objetivo × optimization goal × destination × promoted object), `references/bid-strategies.md` (`bid_strategy`, CBO × ABO, subentrega), `references/placement-targeting.md` (posicionamentos), `references/recursos-nativos.md` (teste A/B e outros recursos acima dos objetivos) e `references/graph-receitas.md` (transporte e limites do Graph, anunciante verificado no Brasil, tráfego para o perfil, formulário de lead, teto de frequência). Os templates em `templates/` mostram o shape de cada job.
 
 O que mais quebra em silêncio:
 
@@ -78,7 +78,7 @@ O que mais quebra em silêncio:
 - **CBO × ABO:** em CBO, `bid_strategy` vai só na campanha; em ABO, vai em cada ad set (`references/bid-strategies.md`). O runner só manda `bid_strategy` no ad set se o input tiver o campo.
 - **Unidades:** `daily_budget`, `daily_min_spend_target` e `bid_amount` são na **menor unidade da moeda** da conta (centavos para BRL e USD; moedas sem decimal, como JPY, vão pelo valor de face). O piso de gasto só é validado na ativação e a Meta limita a razão piso/orçamento: confira o piso como % do orçamento da mãe. Piso percentual (`min_budget_spend_percentage`) só grava pela interface.
 - **Boost de post existente:** para saber se a publicação já foi anunciada, compare `source_instagram_media_id`. O ID `effective` ads-only é uma cópia e não prova repostagem.
-- 🔴 **Menores de idade:** a Meta restringe muito a segmentação de 13-17 anos (sem interesses, objetivo e placements limitados, geo fina pode não sobreviver). Confira as regras atuais antes de montar, e não misture menor e maior no mesmo ad set: isso se decide no briefing, não na correção. Categorias especiais (crédito, emprego, moradia, temas sociais) também restringem segmentação.
+- **Categorias especiais** (crédito, emprego, moradia, temas sociais) restringem a segmentação: confira as regras atuais antes de montar.
 - **Creative é imutável.** Trocar arte ou texto é sempre creative novo. O ad pode ser reapontado para ele (`POST /{ad_id}` com `creative`, que é o que o job `update_ads` do runner faz), mas isso reinicia revisão e aprendizado; para preservar o histórico do ad antigo, crie ad novo e pause o antigo.
 - **Pixel em todo anúncio:** a Meta só preenche `fb_pixel` em `tracking_specs` quando o conjunto otimiza para o pixel. Em Alcance, perfil ou formulário, mande `tracking_specs` com o pixel da conta e confira na releitura.
 - **Teto de frequência** (`frequency_control_specs`) trava depois que o conjunto entrega: decida antes de ativar (`references/adset-objectives-destinations.md`, rota C).

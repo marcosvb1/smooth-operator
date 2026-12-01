@@ -13,7 +13,6 @@ Procedimentos que já deram certo (e tropeços que já custaram retrabalho) fora
 7. Biblioteca de Anúncios
 8. Prévia do anúncio por link
 9. Post impulsionado: anúncios do post e orgânico × pago
-10. Segmentação de menores de idade (13–17)
 
 ## 1. Transporte e limites do Graph
 
@@ -82,15 +81,3 @@ Verificação operacional antes de impulsionar de novo ou de mexer num post já 
 - **`/{media_id}/insights` do Instagram conta só o orgânico.** Num post impulsionado o pago fica de fora (já se viu 1,3 mil no Insights contra 500 mil no pago), então não use esse número para decidir se o post "já rodou".
 - O campo de seguidores por anúncio no conector tipado é `instagram_profile_follow_v2`; no Graph cru, `instagram_follows` é inválido.
 - Impulsionamento feito pelo app do Instagram pode cair numa conta de anúncios que o token não enxerga. Se o gasto não aparece em nenhuma conta visível, diga isso em vez de tratar o resultado como orgânico sem aviso.
-
-## 10. Segmentação de menores de idade (13–17)
-
-Vale para qualquer faixa abaixo de 18 (13–14, 13–17, 16–17). **Nem todo objetivo aceita menores:** a Meta limita os objetivos, as otimizações e os posicionamentos disponíveis para esse público. Confira as regras atuais antes de montar o plano e nunca presuma que um objetivo serve só porque serve para maiores. A regra geral está no SKILL.md: não misture menor e maior no mesmo conjunto.
-
-- **Público pequeno limita a entrega em qualquer tipo de campanha**, não só em Alcance. Com menores isso aparece mais porque as restrições da Meta já encolhem o público. Subentrega aí é limitação da ferramenta, não defeito da campanha: contorne pela segmentação e pela geo, dentro dos objetivos que a Meta libera para menores.
-- Além das regras da plataforma, a comunicação com menores segue a regulação do país (no Brasil, o ECA e as normas de publicidade para crianças e adolescentes). Isso vale para criativo, copy e oferta, não só para o targeting: se o plano tocar nisso, sinalize ao usuário antes de subir.
-
-- `targeting`: `age_min`/`age_max` dentro de 13–17, sem interesses nem comportamentos e com `advantage_audience: 0`, porque o teto rígido de idade exige isso. Como `targeting` substitui o objeto inteiro, mande geo, idade e `advantage_audience` juntos.
-- Geo fina pode não sobreviver. Releia `targeting` depois de criar e compare com o que foi enviado.
-- `quality_ranking` volta `UNKNOWN` para público menor de idade. Isso não é erro e não pede correção.
-- Com Advantage+ placements, a entrega pode aparecer em posicionamentos inesperados (Status do WhatsApp, Threads, Explorar). Leia o breakdown por posicionamento antes de afirmar onde o anúncio rodou.
