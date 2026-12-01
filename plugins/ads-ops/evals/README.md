@@ -1,10 +1,10 @@
 # ads-ops evals
 
-Trigger eval for the two skills in this plugin: does `meta-ads-upload` or `tiktok-ads-ops` fire when it should, and stay out of the way when it shouldn't? Both skills make real writes to ad accounts, so false positives matter more than recall here: a request for a report must not load an upload playbook.
+Trigger eval for the two skills in this plugin: does `meta-ads` or `tiktok-ads-ops` fire when it should, and stay out of the way when it shouldn't? Both skills make real writes to ad accounts, so false positives matter more than recall here: a request for a report must not load an upload playbook.
 
 - 14 `should-trigger` cases: 8 for Meta (upload, duplicate, move, swap creative, Instagram post to ad, audit before creating, budget update) and 6 for TikTok (campaign, upload, pause, Spark Ads, API error, bid). English and Portuguese.
 - 12 `should-not-trigger` near misses: performance reports, dashboards, exports, n8n or BigQuery integrations, ad copywriting, auction concepts, organic posting and Google Ads.
-- Each case has two deterministic `tool_used: Skill` graders. A Meta case checks that `meta-ads-upload` fires and `tiktok-ads-ops` doesn't, a TikTok case the reverse, and a near miss that neither fires. No LLM judge.
+- Each case has two deterministic `tool_used: Skill` graders. A Meta case checks that `meta-ads` fires and `tiktok-ads-ops` doesn't, a TikTok case the reverse, and a near miss that neither fires. No LLM judge.
 - Cases only allow `Read`, `Glob`, `Grep` and `Skill`, so a run can't call an ad API even when a skill fires.
 
 The full list is in [CASES.md](CASES.md).

@@ -4,7 +4,7 @@ Operação de mídia paga no Meta Ads e no TikTok Ads, para qualquer conta.
 
 | Componente | O que faz |
 | --- | --- |
-| skill `meta-ads-upload` | Cria, atualiza, duplica e audita campanhas, adsets e ads no Meta a partir de um plano selado: payload completo, preflight, OK do usuário e readback campo a campo. Usa o conector oficial do Meta Ads quando ele está na sessão, a Graph API quando a tipada não fecha o payload, e um runner Python em dry-run por padrão. Traz referências de objetivos × destinos, estratégias de lance e posicionamentos. |
+| skill `meta-ads` | Cria, atualiza, duplica e audita campanhas, adsets e ads no Meta a partir de um plano selado: payload completo, preflight, OK do usuário e readback campo a campo. Usa o conector oficial do Meta Ads quando ele está na sessão, a Graph API quando a tipada não fecha o payload, e um runner Python em dry-run por padrão. Traz referências de objetivos × destinos, estratégias de lance, posicionamentos e receitas pelo Graph (anunciante verificado no Brasil, tráfego para o perfil, formulário de lead, teto de frequência, conjunto novo pela cópia, Biblioteca de Anúncios, prévia por link). |
 | agent `meta-ads-operator` | Executa um plano de Meta Ads já aprovado, exatamente como foi selado, e para no primeiro mismatch. |
 | skill `tiktok-ads-ops` | Playbook para criar e operar campanhas na TikTok Marketing API v1.3, direto ou via conector MCP. |
 | comando `/ads-ops:setup` | Opcional. Cadastra perfis de conta num config local, sem tokens. |

@@ -1,12 +1,14 @@
 ---
-name: meta-ads-upload
+name: meta-ads
 description: |
-  This skill should be used whenever the user wants to CHANGE something in Meta (Facebook/Instagram) Ads: create, edit, duplicate, move, pause, activate, rename, change budget, bid, targeting or placements, swap the creative, or upload a video or image for a campaign, ad set, or ad, in any account. Also when a long Meta ID (120…, act_…) shows up and the user wants to act on it. Triggers: "create an adset", "clone this campaign", "swap the creative on ad 120...", "turn this Instagram post into an ad", "sobe esse anúncio", "cria adset", "clona a campanha", "troca o criativo", "duplica o ad", "ativa esse conjunto", "pausa a campanha", "aumenta o orçamento", "muda o público". Use it even for small asks ("só ativa aí", "só troca a URL"): that is where money leaks. Auditing ad sets and naming before creating is in scope. Not for reporting, dashboards, exports, previews, or n8n/Sheets integrations.
+  This skill should be used whenever the user wants to CHANGE something in Meta (Facebook/Instagram) Ads: create, edit, duplicate, move, pause, activate, rename, change budget, bid, targeting, frequency cap or placements, swap the creative, upload a video or image, or create a lead form or an A/B test, for a campaign, ad set, or ad, in any account. Also when a long Meta ID (120…, act_…) shows up and the user wants to act on it, and when a Graph API call to an ad account fails with a subcode. Also for reading competitors' ads in the Meta Ad Library and getting an ad's official preview link. Triggers: "create an adset", "clone this campaign", "swap the creative on ad 120...", "turn this Instagram post into an ad", "create a lead form", "look up this page in the Ad Library", "sobe esse anúncio", "cria adset", "clona a campanha", "troca o criativo", "duplica o ad", "ativa esse conjunto", "pausa a campanha", "aumenta o orçamento", "muda o público", "cria o formulário de lead", "monta um teste A/B", "vê na biblioteca de anúncios". Use it even for small asks ("só ativa aí", "só troca a URL"): that is where money leaks. Auditing ad sets and naming before creating is in scope. Not for TikTok or Google Ads, performance reports, dashboards, exports, or n8n/Sheets integrations.
 ---
 
-# Meta Ads Upload
+# Meta Ads
 
 Toda escrita no Meta Ads gasta dinheiro real, e quase nenhum erro aparece como erro. A API responde `{"success": true}` para campo que não gravou, mascara rate limit como "Invalid parameter" e devolve na leitura campos que recusa na escrita. Um plano que "parece certo" não é evidência de nada.
+
+Esta skill é o "como fazer" no Meta Ads, igual para qualquer conta. O que é de uma conta (IDs, pixel, nomenclatura, forma de pagamento) mora na referência local do projeto, nunca aqui.
 
 O trabalho desta skill é **transformar um pedido num plano selado**: chamadas completas, sem placeholder, com readbacks e critérios de parada. O plano é mostrado ao usuário e só é executado depois do OK explícito dele.
 
@@ -24,7 +26,9 @@ Se o plano precisar mudar durante a execução, pare: novo preflight, novo plano
 
 ## Referência local do projeto
 
-Antes de começar, procure no projeto uma referência local de Meta Ads: um doc de IDs por conta, de rotas ou de convenções de nome (por exemplo uma skill ou regra local, ou um `docs/references/meta-ads/`). Quando existir, ela vence os defaults desta skill para IDs, rotas e nomenclatura. IDs nunca saem de memória nem do texto da skill.
+Antes de começar, procure no projeto uma referência local de Meta Ads, o mapa da conta: um doc de IDs por conta (ad account, página, Instagram, pixel, beneficiário e pagador), de rotas ou de convenções de nome (por exemplo uma skill ou regra local, ou um `docs/references/meta-ads/`). Quando existir, ela vence os defaults desta skill para IDs, rotas e nomenclatura. IDs nunca saem de memória nem do texto da skill.
+
+Se não houver mapa, ou ele estiver velho, e a skill `mise-en-place` (plugin `smooth-operator`) estiver instalada, sugira montá-lo ou conferi-lo com ela: ela monta o mapa verificado da conta (acesso, IDs, campos, convenções, payloads que funcionaram, erros vistos). Quando uma operação revelar um ID ou um tropeço específico da conta, anote no mapa, não nesta skill.
 
 ## 1. Resolver a conta e a rota
 
@@ -54,12 +58,13 @@ Rotas mudam: conector some entre sessões, webhook novo vira default, conta que 
    - `ads_activate_entity` e `ads_boost_ig_post` com `confirmed: true` gastam dinheiro: só depois do resumo (conta, budget, público, datas, link) e do OK.
    - Para duplicar um item só, passe `source_campaign_id`, `source_adset_id` ou `source_ad_id` na tool de criação.
    - Se uma chamada falhar, use `ads_get_errors` antes de tentar de novo.
+   - Algumas tools de criação (`ads_create_ad_set`, `ads_create_ad`) criam em modo rascunho, que vira `ACTIVE` ao publicar. Quando o objeto precisa nascer `PAUSED` de verdade, vá pelo Graph e confira `effective_status` na releitura.
 2. **Graph API crua**, por um conector genérico de Graph ou pelo runner, quando a tipada não fecha o payload (tabela acima).
 3. **Runner Python** (seção 6): sem conector na sessão, ou para o que o conector não cobre bem, como copiar a árvore inteira com `/copies` e `deep_copy`, jobs em lote a partir de JSON e numeração automática de ad sets.
 
 ## 2. Montar o payload
 
-Leia a referência da entidade antes de escrever qualquer chamada: `references/meta-ads-endpoints.md` (endpoints e payloads), `references/adset-objectives-destinations.md` (objetivo × optimization goal × destination × promoted object), `references/bid-strategies.md` (`bid_strategy`, CBO × ABO, subentrega) e `references/placement-targeting.md` (posicionamentos). Os templates em `templates/` mostram o shape de cada job.
+Leia a referência da entidade antes de escrever qualquer chamada: `references/meta-ads-endpoints.md` (endpoints e payloads), `references/adset-objectives-destinations.md` (objetivo × optimization goal × destination × promoted object), `references/bid-strategies.md` (`bid_strategy`, CBO × ABO, subentrega), `references/placement-targeting.md` (posicionamentos), `references/recursos-nativos.md` (teste A/B e outros recursos acima dos objetivos) e `references/graph-receitas.md` (transporte e limites do Graph, anunciante verificado no Brasil, tráfego para o perfil, formulário de lead, teto de frequência). Os templates em `templates/` mostram o shape de cada job.
 
 O que mais quebra em silêncio:
 
@@ -73,8 +78,12 @@ O que mais quebra em silêncio:
 - **CBO × ABO:** em CBO, `bid_strategy` vai só na campanha; em ABO, vai em cada ad set (`references/bid-strategies.md`). O runner só manda `bid_strategy` no ad set se o input tiver o campo.
 - **Unidades:** `daily_budget`, `daily_min_spend_target` e `bid_amount` são na **menor unidade da moeda** da conta (centavos para BRL e USD; moedas sem decimal, como JPY, vão pelo valor de face). O piso de gasto só é validado na ativação e a Meta limita a razão piso/orçamento: confira o piso como % do orçamento da mãe. Piso percentual (`min_budget_spend_percentage`) só grava pela interface.
 - **Boost de post existente:** para saber se a publicação já foi anunciada, compare `source_instagram_media_id`. O ID `effective` ads-only é uma cópia e não prova repostagem.
-- 🔴 **Menores de idade:** a Meta restringe muito a segmentação de 13-17 anos (sem interesses, objetivo e placements limitados, geo fina pode não sobreviver). Confira as regras atuais antes de montar, e não misture menor e maior no mesmo ad set: isso se decide no briefing, não na correção. Categorias especiais (crédito, emprego, moradia, temas sociais) também restringem segmentação.
+- **Categorias especiais** (crédito, emprego, moradia, temas sociais) restringem a segmentação: confira as regras atuais antes de montar.
 - **Creative é imutável.** Trocar arte ou texto é sempre creative novo. O ad pode ser reapontado para ele (`POST /{ad_id}` com `creative`, que é o que o job `update_ads` do runner faz), mas isso reinicia revisão e aprendizado; para preservar o histórico do ad antigo, crie ad novo e pause o antigo.
+- **Pixel em todo anúncio:** a Meta só preenche `fb_pixel` em `tracking_specs` quando o conjunto otimiza para o pixel. Em Alcance, perfil ou formulário, mande `tracking_specs` com o pixel da conta e confira na releitura.
+- **Teto de frequência** (`frequency_control_specs`) trava depois que o conjunto entrega: decida antes de ativar (`references/adset-objectives-destinations.md`, rota C).
+- **Teste A/B** é recurso da conta, não de um objetivo: elegibilidade, criação e o que não editar durante a janela estão em `references/recursos-nativos.md`. Antes de editar uma entidade, confira se ela está num estudo ativo.
+- **Brasil:** conjunto sem anunciante declarado falha com subcode 3858634; a correção está em `references/graph-receitas.md`.
 - **Nomenclatura:** siga a convenção da conta (audite os nomes existentes) ou a da referência local. Sem nenhuma das duas, pergunte.
 
 ## 3. Preflight, antes de mostrar o plano
@@ -99,7 +108,11 @@ O que mais quebra em silêncio:
 
 ## 5. Duplicar
 
-Use o endpoint nativo `/{id}/copies` em vez de recriar à mão: ele preserva pixel, público e creative. `deep_copy: true` clona os filhos, `status_option: "PAUSED"` e `rename_suffix` evitam nome duplicado; ad set muda de campanha por `campaign_id` e ad muda de ad set por `adset_id`. O limite é de 3 ad sets síncronos e 51 assíncronos, então campanha grande vai em lotes.
+Use o endpoint nativo `/{id}/copies` em vez de recriar à mão: ele preserva pixel, público e creative. Isso vale também para **conjunto novo**: copie um irmão (`deep_copy: false` se ele tiver 3 anúncios ou mais) e edite só o que muda. Conjunto do zero herda os defaults da conta, e a Meta pode recusar `advantage_audience: 0` (subcode 1870197). **Nunca resolva uma recusa ligando o Advantage+ sem perguntar.** `deep_copy: true` clona os filhos, `status_option: "PAUSED"` e `rename_suffix` evitam nome duplicado; ad set muda de campanha por `campaign_id` e ad muda de ad set por `adset_id`. O limite é de 3 ad sets síncronos e 51 assíncronos, então campanha grande vai em lotes.
+
+## Leituras de apoio
+
+Algumas leituras fazem parte de operar a conta e têm caminho próprio, descrito em `references/graph-receitas.md`: Biblioteca de Anúncios de concorrentes (conector tipado, página pública e seus bloqueios), prévia oficial por `preview_shareable_link` e os anúncios de um post impulsionado (o Insights do Instagram conta só o orgânico). Relatório de desempenho e dashboard continuam fora desta skill.
 
 ## O contrato com o operator
 
@@ -112,7 +125,7 @@ Aprovação dada dentro do subagent não vale: o OK acontece no contexto princip
 
 ## 6. O runner Python
 
-Tudo fica em `${CLAUDE_PLUGIN_ROOT}/skills/meta-ads-upload/`: `scripts/run_meta_job.py` (runner), `scripts/meta_ads_core.py` (core, depende de `requests`) e `templates/*.template.json` (inputs). Os relatórios vão para `./ads-ops-runs/meta/` (ou `$ADS_OPS_RUNS_DIR/meta/`).
+Tudo fica em `${CLAUDE_PLUGIN_ROOT}/skills/meta-ads/`: `scripts/run_meta_job.py` (runner), `scripts/meta_ads_core.py` (core, depende de `requests`) e `templates/*.template.json` (inputs). Os relatórios vão para `./ads-ops-runs/meta/` (ou `$ADS_OPS_RUNS_DIR/meta/`).
 
 ### Segurança do runner
 
@@ -153,7 +166,7 @@ Se faltar conta, página ou token, o runner para dizendo o que configurar. Pergu
 ### Comandos
 
 ```bash
-RUN="python3 ${CLAUDE_PLUGIN_ROOT}/skills/meta-ads-upload/scripts/run_meta_job.py"
+RUN="python3 ${CLAUDE_PLUGIN_ROOT}/skills/meta-ads/scripts/run_meta_job.py"
 ```
 
 Cada template em `templates/` tem o nome do seu `job_type`, e é o `job_type` do arquivo que escolhe o job: `$RUN --input <arquivo>.json`.

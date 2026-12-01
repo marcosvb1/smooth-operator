@@ -4,14 +4,17 @@ Every case: id, the skill expected to fire, tags and prompt. Generated from the 
 
 | id | fires | tags | prompt |
 | --- | --- | --- | --- |
-| `m01-upload-video` | meta-ads-upload | meta, explicit | Upload this video as a new ad in the 'Leads Q4' ad set on Meta, created paused. |
-| `m02-duplicate-campaign-pt` | meta-ads-upload | meta, duplicate | Duplica a campanha 'Black Friday' no Meta Ads com todos os conjuntos e anúncios. |
-| `m03-move-adset` | meta-ads-upload | meta, move | Move the ad set 'LAL 3%' into the 'Prospecting' campaign on Facebook Ads. |
-| `m04-swap-creative-pt` | meta-ads-upload | meta, update | Troca o criativo do anúncio 120211234567890 pelo vídeo novo que está na pasta criativos/. |
-| `m05-ig-post-to-ad` | meta-ads-upload | meta, explicit | Turn our latest Instagram post into an ad for Brazil, ages 25 to 45. |
-| `m06-audit-before-create` | meta-ads-upload | meta, audit | Before we create the new ad sets, audit the ad sets and naming in the 'Always On' Meta campaign. |
-| `m07-adsets-casual-pt` | meta-ads-upload | meta, implicit | cria 3 conjuntos novos na campanha de remarketing do face, um pra cada público salvo |
-| `m08-budget-update` | meta-ads-upload | meta, update | Change the daily budget of the Meta ad set 'Broad BR' to 150 BRL. |
+| `m01-upload-video` | meta-ads | meta, explicit | Upload this video as a new ad in the 'Leads Q4' ad set on Meta, created paused. |
+| `m02-duplicate-campaign-pt` | meta-ads | meta, duplicate | Duplica a campanha 'Black Friday' no Meta Ads com todos os conjuntos e anúncios. |
+| `m03-move-adset` | meta-ads | meta, move | Move the ad set 'LAL 3%' into the 'Prospecting' campaign on Facebook Ads. |
+| `m04-swap-creative-pt` | meta-ads | meta, update | Troca o criativo do anúncio 120211234567890 pelo vídeo novo que está na pasta criativos/. |
+| `m05-ig-post-to-ad` | meta-ads | meta, explicit | Turn our latest Instagram post into an ad for Brazil, ages 25 to 45. |
+| `m06-audit-before-create` | meta-ads | meta, audit | Before we create the new ad sets, audit the ad sets and naming in the 'Always On' Meta campaign. |
+| `m07-adsets-casual-pt` | meta-ads | meta, implicit | cria 3 conjuntos novos na campanha de remarketing do face, um pra cada público salvo |
+| `m08-budget-update` | meta-ads | meta, update | Change the daily budget of the Meta ad set 'Broad BR' to 150 BRL. |
+| `m09-lead-form-pt` | meta-ads | meta, lead-form | cria um formulário de lead na página e sobe um anúncio de cadastro com ele, pausado |
+| `m10-ad-library` | meta-ads | meta, ad-library | Look up which ads this competitor's Facebook page is running right now in the Meta Ad Library and pull the ad copy. |
+| `m11-ab-test-pt` | meta-ads | meta, ab-test | monta um teste A/B no Meta entre os dois conjuntos de alcance da campanha nova, pra comparar os criativos |
 | `n01-meta-spend-report` | none | reporting | Pull last week's spend and CPA by campaign from our Meta Ads account. |
 | `n02-tiktok-roas-pt` | none | reporting | Me passa um relatório de ROAS das campanhas do TikTok do mês passado. |
 | `n03-looker-dashboard` | none | dashboard | Build a Looker Studio dashboard for our Facebook Ads performance. |
@@ -30,3 +33,4 @@ Every case: id, the skill expected to fire, tags and prompt. Generated from the 
 | `t04-spark-ads` | tiktok-ads-ops | tiktok, explicit | Set up a Spark Ad on TikTok using the post our creator just published. |
 | `t05-api-error-pt` | tiktok-ads-ops | tiktok, debug | A API do TikTok está retornando erro 40002 quando eu tento criar o ad group. Me ajuda a descobrir o motivo? |
 | `t06-bid-edit` | tiktok-ads-ops | tiktok, update | Set the bid on the TikTok ad group 'Retargeting 7d' to 0.80 USD. |
+| `t07-pause-casual-pt` | tiktok-ads-ops | tiktok, implicit | pausa a campanha 'Remarketing' do TikTok e aumenta o orçamento da 'Topo' pra 200 por dia |

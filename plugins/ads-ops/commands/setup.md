@@ -4,7 +4,7 @@ argument-hint: "[meta|tiktok] [nome-do-perfil]"
 allowed-tools: Read, Write, Edit, Bash(mkdir:*), Bash(ls:*)
 ---
 
-Configure os perfis de conta usados pelas skills `meta-ads-upload` e `tiktok-ads-ops`. Este passo é opcional: quem usa só o conector oficial do Meta Ads ou um conector de TikTok Ads não precisa dele. Ele serve para o runner do Meta, para chamadas diretas à API do TikTok e para dar nome às contas usadas sempre. Argumentos recebidos: `$ARGUMENTS` (plataforma e nome do perfil, ambos opcionais).
+Configure os perfis de conta usados pelas skills `meta-ads` e `tiktok-ads-ops`. Este passo é opcional: quem usa só o conector oficial do Meta Ads ou um conector de TikTok Ads não precisa dele. Ele serve para o runner do Meta, para chamadas diretas à API do TikTok e para dar nome às contas usadas sempre. Argumentos recebidos: `$ARGUMENTS` (plataforma e nome do perfil, ambos opcionais).
 
 1. Pergunte onde salvar, recomendando a primeira opção:
    - `./.claude/ads-ops.local.json`, só para este projeto (recomendado);

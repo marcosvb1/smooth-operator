@@ -13,7 +13,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-SKILL = Path(__file__).resolve().parents[1] / "skills" / "meta-ads-upload"
+SKILL = Path(__file__).resolve().parents[1] / "skills" / "meta-ads"
 sys.path.insert(0, str(SKILL / "scripts"))
 
 import requests  # noqa: E402
