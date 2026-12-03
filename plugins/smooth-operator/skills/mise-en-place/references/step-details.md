@@ -50,7 +50,9 @@ python3 <skill-folder>/scripts/check_secrets.py [--public] <destination>/<tool>
   - It reads UTF-8 and UTF-16, scans every file regardless of extension, and lists the files it had to skip.
   - `*.local.*` files hold the real IDs by convention, so `--public` doesn't flag IDs there; credentials and personal data are flagged everywhere.
   - When `gitleaks` or `trufflehog` is installed it runs them as well (`--no-external` to skip).
-  - With `--public`, it also flags real IDs (`act_…`, `gid://…`, numbers with 15+ digits). Use it when the destination is a public repo.
+  - With `--public`, it also flags real IDs: the IDs it finds in a `*.local.json` file under the scanned folder (keys and values of 5+ characters with a digit, or long mixed-case strings, whatever the tool) that show up in another file, plus known shapes (`act_…`, `gid://…`, numbers with 15+ digits). Shorter or word-like values (stage `12`, `closedwon`) are not cross-checked: review those by hand. Without a `data.local.json` only the known shapes are checked, and the output says so. Use it when the destination is a public repo.
+  - Placeholders (`<TOKEN>`, `$VAR`), values where "example" opens the value or follows a separator (`example-token-123`, `sk_test_example…`) and reserved example domains (`dev@example.com`) are ignored. The key's name doesn't count (`example_token: <real value>` is flagged), a real value that merely contains the word is flagged, and so is an address on a registrable domain such as `exemplo.com.br`.
+  - Exit code 0 is clean and 1 means findings. Exit code 2 means the check could not be done (a path that doesn't exist, an unknown option, no readable file, or with `--public` a `*.local.json` that doesn't parse): fix it and run again, and never report that as a clean result.
   - Names and addresses have no reliable pattern: re-read the samples yourself.
   - Fix everything it flags or explain the false positive to the user.
   - `--self-test` runs the script's own example cases.

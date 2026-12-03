@@ -49,6 +49,7 @@ Then ask: "do the mise en place for Stripe", "map our Notion workspace before we
 
 - **Quick mode (default):** accounts, the default one, the 2 or 3 objects your goal needs, conventions, rules and known errors. Minutes, not hours.
 - **Full mode:** ask for a "full map" to cover every object and operation in scope.
+- **Noting a lesson:** after a slip, "save what we learned about that payload" adds the fix to the map without a mapping session.
 
 Works in Claude Code, Cowork and claude.ai (where the map comes back as a single file to add to your Project). Mapping is read-only. Writes are only recorded from a dry-run, from something you already asked Claude to do, or from a reversible test you approve.
 
@@ -58,7 +59,7 @@ Works in Claude Code, Cowork and claude.ai (where the map comes back as a single
 - Personal data (names, emails, phones, addresses, ID numbers, message contents) never goes into a map. Maps hold IDs, structure and rules, not records. The skill prefers schemas to real records and never reads records in tools holding health or other special-category data. Optionally, it tags each field as personal data, so the map doubles as a data inventory for GDPR/LGPD records.
 - Before a test write it checks what the write could trigger (automations, webhooks, conversion events) and uses fake `example.com` data.
 - Real IDs go to `data.local.json`, outside git, whenever the map might be shared. If the skill can't confirm a repo is private, it treats it as public.
-- `scripts/check_secrets.py` scans every map before it's handed over: tokens and keys, emails, phone numbers from many countries, payment cards, IBANs and national IDs; `--public` also flags real IDs, and it runs `gitleaks` or `trufflehog` too when installed. It is a safety net, not a guarantee: it can't recognize people's or companies' names, so review samples yourself.
+- `scripts/check_secrets.py` scans every map before it's handed over: tokens and keys, emails, phone numbers from many countries, payment cards, IBANs and national IDs; `--public` also flags real IDs (the ones kept in `data.local.json` that show up in another file), and it runs `gitleaks` or `trufflehog` too when installed. It is a safety net, not a guarantee: it can't recognize people's or companies' names, so review samples yourself.
 
 ## Roadmap
 

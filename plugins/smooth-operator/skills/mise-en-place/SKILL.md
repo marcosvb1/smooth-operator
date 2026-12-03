@@ -1,6 +1,6 @@
 ---
 name: mise-en-place
-description: "This skill should be used when the user wants to prepare the workspace so Claude can execute real operations in an app (automations, CRM changes, ad launches) without learning the account by trial and error — building, updating or auditing an operational memory of that account (access route, accounts, IDs, fields, naming conventions, payloads that worked, errors seen, rules of use) saved as files Claude reads before operating the tool, e.g. \"do the mise en place for HubSpot\", \"map our Stripe account before we use it\", \"document what works in our Notion workspace\", \"update the Jira map\", \"check our references against the live account\". Also for a cheat sheet of an account's IDs and fields to check before acting, and for writing down a lesson after Claude got an account detail wrong (an ID, a field, a payload) so later sessions get it right. Not for one-off questions about a tool (\"which fields does X have\": answer directly), day-to-day operation (use the tool's own skill) or writing an MCP server."
+description: "Mise en place for an app account: map, update or audit its accounts, IDs, fields, naming rules and payloads in files Claude reads before operating it. Use when the user wants the workspace prepared so Claude can run real operations in an app (automations, CRM changes, ad launches) without learning the account by trial and error: an operational memory of that account (access route, conventions, errors seen, rules of use), e.g. \"do the mise en place for HubSpot\", \"map our Stripe account before we use it\", \"document what works in our Notion workspace\", \"update the Jira map\", \"check our references against the live account\". Also for a cheat sheet of an account's IDs and fields to check before acting, and for writing down a lesson after Claude got an account detail wrong (an ID, a field, a payload) so later sessions get it right. Not for one-off questions about a tool (\"which fields does X have\": answer directly), day-to-day operation (use the tool's own skill) or writing an MCP server."
 ---
 
 # Mise en place
@@ -23,6 +23,8 @@ Map only accounts the user is allowed to operate, and don't request broader scop
 - **Full**, when the user asks for it ("full map", "map everything") or when updating a quick map that keeps coming up short: every object in scope, payloads for each common operation, the complete steering checklist.
 
 Say which mode you are running and offer the other at the end.
+
+A single lesson to write down after a slip or a discovery ("save what we learned about that payload", "note the right pipeline ID so it doesn't happen again") is neither mode and skips the workflow: go to "Noting a lesson".
 
 ## Output
 
@@ -100,7 +102,7 @@ No credentials in the `.md` files or in `data.example.json`; personal data becom
 python3 <skill-folder>/scripts/check_secrets.py [--public] <destination>/<tool>
 ```
 
-On Windows use `py` or `python` instead of `python3`. Use `--public` when the destination is a public repo or its visibility is unknown. If `gitleaks` or `trufflehog` is installed, the script runs it too. Fix whatever it flags or explain the false positive to the user. Options, and what to do without Python: `references/step-details.md`.
+On Windows use `py` or `python` instead of `python3`. Use `--public` when the destination is a public repo or its visibility is unknown; it also flags the IDs kept in `data.local.json` that show up in another file. If `gitleaks` or `trufflehog` is installed, the script runs it too. Fix whatever it flags or explain the false positive to the user. Exit code 2 means the check could not be done (wrong path, unknown option, no readable file, a `data.local.json` that doesn't parse): fix it and run again, and never report that as a clean result. Options, and what to do without Python: `references/step-details.md`.
 
 ### 7. Steering (`rules.md`)
 
@@ -119,6 +121,22 @@ Close with a short summary: route, accounts, objects and operations covered, wha
 3. Show the differences before rewriting.
 4. Update `rules.md` with what changed and run the secrets check again.
 5. Update `validated_at` (in `README.md` and in `data.example.json`) and log the change in the "History" section.
+
+## Noting a lesson
+
+The user wants one thing kept, not a mapping session: an ID Claude got wrong, a payload that finally worked, a rule ("never create test leads here"). Write it down in a minute and get out of the way.
+
+1. **Find the map** for the tool, in the search order of step 1. Ask only if there is more than one candidate. Finding one doesn't start an update or an audit: only the lesson is written.
+2. **Take the fact from this session**: the response that corrected the mistake, the payload that worked, or what the user said. If a live response in this session shows it, tag it `verified:<today>`. If only the user stated it and a read route is available, confirm it with one read call first; if it can't be confirmed, tag it `inferred` and list it under "Open items". The tag goes in the row's Source column, or in the History line when the table has none. A rule the user dictates needs no tag.
+3. **Put it where the next session will look**, following the map's own convention when it differs:
+   - a wrong ID, field or enum value: correct the row in the `README.md` or `objects/<object>.md` table, and in `data.local.json` if the ID lives there. Replace the wrong value; don't keep it beside the right one.
+   - a payload, or an error tied to one operation: `payloads/<op>.md`, with the request that worked and a row in "Errors seen" (error, cause, fix). If the operation has no file, create it from the template and add its row to the Operations table.
+   - an error not tied to one operation: the "Known errors" table in `rules.md`.
+   - a "never" or an "ask first": one line in `rules.md`, with the reason.
+4. **No map yet**: create the smallest one that holds the lesson, a `README.md` with the frontmatter, the access route this session used and the fact, with the rules in a `## Rules` section. The destination and visibility rules of step 1 apply: in a public repo, or one whose visibility can't be confirmed, a real ID goes to `data.local.json` and the `README.md` gets a placeholder. Offer quick mode to fill in the rest.
+5. Add a line to "History". In an existing map, leave `validated_at` as it is: one fact was checked, not the map.
+6. The redaction rules apply. An error message often quotes the record that failed: replace personal data with placeholders. Run the secrets check on the map, with `--public` under the same rule as step 6.
+7. Answer in a line or two: what was written and where. Without a persistent folder (single-file mode), hand back the corrected file. If nothing tells future sessions to read the map (step 8), offer that once.
 
 ## Principles
 
