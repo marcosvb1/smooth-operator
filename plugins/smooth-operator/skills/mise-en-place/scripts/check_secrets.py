@@ -5,15 +5,26 @@ Usage: python3 check_secrets.py [--public] [--no-external] <folder-or-file> [...
        python3 check_secrets.py --self-test
 (On Windows, run it with `py` or `python` instead of `python3`.)
 
---public         also flag real IDs (act_123..., gid://..., numbers with 15+
-                 digits) in files that will live in a public repo. *.local.*
-                 files hold the real IDs by convention and stay out of git, so
-                 they are still checked for credentials and personal data,
-                 but not for IDs.
+--public         also flag real IDs in files that will live in a public repo:
+                 the IDs found in a *.local.json file under the scanned paths
+                 (5+ characters with a digit, or a long mixed-case string,
+                 whatever the tool), plus known shapes (act_123..., gid://...,
+                 numbers with 15+ digits). Shorter or word-like values (stage
+                 "12", "closedwon") are not cross-checked. *.local.* files hold the
+                 real IDs by convention and stay out of git, so they are still
+                 checked for credentials and personal data, but not for IDs.
 --no-external    don't run gitleaks or trufflehog even if they are installed.
 
-Exits with code 1 if anything is found. Placeholders such as <TOKEN>, $VAR
-and values containing "example" are ignored.
+Exit codes: 0 nothing found; 1 something found; 2 the check could not be done
+(unknown option, path that doesn't exist, no readable file, or with --public a
+*.local.json that can't be parsed). Treat 2 as a failed check, never as a clean
+one.
+
+Placeholders such as <TOKEN> and $VAR are ignored, and so are values where
+"example" opens the value or follows a separator (example-token-123,
+sk_test_example...) and addresses on a reserved example domain (dev@example.com).
+The key's name doesn't count (example_token: <real value> is flagged), and
+neither does a value that merely contains the word (MyExamplePass2026).
 
 This is a safety net, not a guarantee: people's and companies' names,
 addresses and free text can't be detected by patterns. Review samples by hand.
@@ -89,7 +100,19 @@ PUBLIC_IDS = [
     ("Real ID (15+ digits)", re.compile(r"(?<![\w.])\d{15,}(?![\w.])")),
 ]
 
-ALLOWED_EMAIL = re.compile(r"(?:example\.(?:com|org|net)|\.example\b|\.test\b|users\.noreply\.github\.com|noreply@)", re.I)
+# Reserved domains (RFC 2606/6761) and no-reply addresses. Anchored to the end of the
+# address: example.com.br and exemplo.com are real, registrable domains.
+ALLOWED_EMAIL = re.compile(
+    r"(?:@(?:[\w-]+\.)*example\.(?:com|org|net)$|\.(?:example|test|invalid)$|"
+    r"@users\.noreply\.github\.com$|^no-?reply@)", re.I)
+# A placeholder starts with the word ("example-token", "api.example.com") or uses the
+# upper-case convention of vendor docs ("AKIA...EXAMPLE"). A real value that merely
+# contains it ("MyExamplePass2026") is not a placeholder.
+PLACEHOLDER_WORD = re.compile(r"(?i:(?<![A-Za-z0-9])(?:example|exemplo))|EXAMPLE")
+LOCAL_ID_SKIP_KEYS = {"base_url", "auth", "env_var", "header", "default_account", "currency",
+                      "timezone", "currency_exponent", "name", "type"}
+DATE_LIKE = re.compile(r"^\d{4}-\d{2}-\d{2}(?:[T ][\d:.]+(?:Z|[+-]\d{2}:?\d{2})?)?$")
+KNOWN_FLAGS = {"--public", "--no-external", "--self-test"}
 HEX_TOKEN = re.compile(r"(?<![A-Za-z0-9_$<{-])[0-9a-fA-F]{32,}(?![A-Za-z0-9_>}-])")
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I)
 HASH_CONTEXT = re.compile(r"(?:image_hash|hash|sha\d*|md5|checksum|etag)\W", re.I)
@@ -123,8 +146,51 @@ def digit_count(text: str) -> int:
     return sum(c.isdigit() for c in text)
 
 
-def scan_line(line: str, public: bool = False):
+def looks_like_id(value: str) -> bool:
+    """An ID has no spaces, at least 5 characters and a digit, or is a long random-looking
+    mix of upper and lower case (appAbCdEfGhIjKl). Dates, URLs and placeholders are not IDs."""
+    if len(value) < 5 or any(c.isspace() for c in value) or DATE_LIKE.match(value):
+        return False
+    if "://" in value or value.startswith(("<", "$")):
+        return False
+    if any(c.isdigit() for c in value):
+        return True
+    upper, lower = sum(c.isupper() for c in value), sum(c.islower() for c in value)
+    return len(value) >= 12 and upper >= 4 and lower >= 4
+
+
+def collect_local_ids(node, parent_key=None):
+    """Keys and scalar values of a *.local.json file that look like IDs. Account slugs
+    (the keys right under "accounts") are meant to be public and are left out."""
+    ids = set()
+    if isinstance(node, dict):
+        for key, value in node.items():
+            key = str(key)
+            if key.startswith("_") or key in LOCAL_ID_SKIP_KEYS:
+                continue
+            if parent_key != "accounts" and looks_like_id(key):
+                ids.add(key)
+            ids |= collect_local_ids(value, key)
+    elif isinstance(node, list):
+        for item in node:
+            ids |= collect_local_ids(item, parent_key)
+    elif isinstance(node, (str, int)) and not isinstance(node, bool):
+        if looks_like_id(str(node)):
+            ids.add(str(node))
+    return ids
+
+
+def local_id_pattern(ids):
+    if not ids:
+        return None
+    alternatives = "|".join(re.escape(i) for i in sorted(ids, key=len, reverse=True))
+    return re.compile(rf"(?<![A-Za-z0-9])(?:{alternatives})(?![A-Za-z0-9])")
+
+
+def scan_line(line: str, public: bool = False, local_ids=None):
     hits = []
+    if local_ids is not None:
+        hits += [("Real ID (from *.local.json)", m.group(0)) for m in local_ids.finditer(line)]
     if PHONE_LABEL.search(line):
         hits += [("Phone number", m.group(0).strip()) for m in PHONE_NUMBER.finditer(line)
                  if 8 <= digit_count(m.group(0)) <= 15]
@@ -143,10 +209,11 @@ def scan_line(line: str, public: bool = False):
     for label, pattern in PATTERNS:
         for m in pattern.finditer(line):
             text = m.group(0)
-            if label == "E-mail" and ALLOWED_EMAIL.search(text):
-                continue
-            if "example" in text.lower() or "exemplo" in text.lower():
-                continue
+            if label == "E-mail":
+                if ALLOWED_EMAIL.search(text):
+                    continue
+            elif PLACEHOLDER_WORD.search(m.group(m.lastindex or 0)):
+                continue  # judged on the value: "example_token: <real value>" is not a placeholder
             hits.append((label, text))
     covered = " ".join(t for _, t in hits)
     if not HASH_CONTEXT.search(line):
@@ -169,7 +236,7 @@ def scan_line(line: str, public: bool = False):
     for label, text in hits:
         if any(text != other and text in other for _, other in hits):
             continue
-        if (label, text) not in unique:
+        if text not in (t for _, t in unique):
             unique.append((label, text))
     return unique
 
@@ -288,6 +355,11 @@ SELF_TEST = [
     ("cpf 123.456.789-09", True),
     ("joao.silva@gmail.com", True),
     ("email: jürgen.müller@beispiel.de", True),
+    # The word "example" inside a real value is not a placeholder
+    ("contato: maria@exemplo-cliente.com.br", True),
+    ("maria@example.com.br", True),
+    ("password: MinhaSenhaExample2026xx", True),
+    ("example_token: Zx9Kq2Lm8Rt4Vb7Nc3Pd", True),
     # Must stay clean
     ("Authorization: Bearer $HUBSPOT_TOKEN", False),
     ('"access_token": "<TOKEN>"', False),
@@ -297,6 +369,9 @@ SELF_TEST = [
     ("pipeline_id 12345678901", False),
     ("campaign 120212345678901234 created", False),
     ("dev@example.com", False),
+    ("lead@mail.example.org", False),
+    ("token: example-token-0000000000", False),
+    ("aws_access_key_id = AKIAIOSFODNN7EXAMPLE", False),
     ("validated_at: 2026-10-10", False),
     ("| `<STAGE_ID>` | Qualified |", False),
 ]
@@ -329,20 +404,88 @@ def self_test():
         if "data.local.json" in flagged or "secrets.local.json" not in flagged:
             failed += 1
             print("FAILED: *.local.* files: IDs allowed, credentials flagged")
+    # --public cross-checks the IDs kept in *.local.json, whatever their shape.
+    with tempfile.TemporaryDirectory() as d:
+        Path(d, "data.local.json").write_text(json.dumps({
+            "base_url": "https://api.tool.com/v3", "default_account": "client-7",
+            "accounts": {"client-7": {
+                "account_id": "23456789", "timezone": "Etc/GMT+3",
+                "pipelines": {"184726351": {"name": "Sales2026", "stages": {"61234567": "Qualified"}}},
+                "custom_fields": {"price_1Qab2cDEfGh": {"name": "", "type": "enum"}},
+                "base": "appAbCdEfGhIjKlMn", "customFieldName": "leadOriginField"}},
+            "_validated_at": "2026-10-10"}))
+        Path(d, "README.md").write_text(
+            "| client-7 | 23456789 | Etc/GMT+3 |\n| Qualified | 61234567 |\n"
+            "| field | price_1Qab2cDEfGh |\n| base | appAbCdEfGhIjKlMn |\n"
+            "validated_at: 2026-10-10, https://api.tool.com/v3, Sales2026, customFieldName leadOriginField\n")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = main(["--public", "--no-external", d])
+        lines = [l for l in out.getvalue().splitlines() if "README.md:" in l]
+        if code != 1 or len(lines) != 4 or not all("from *.local.json" in l for l in lines):
+            failed += 1
+            print("FAILED: --public should flag exactly the 4 IDs from data.local.json in README.md")
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = main(["--no-external", d])
+        if code != 0:
+            failed += 1
+            print("FAILED: without --public, IDs in README.md are fine")
+    # Nothing checked must never read as clean.
+    with tempfile.TemporaryDirectory() as d:
+        Path(d, "README.md").write_text("ad account act_1234567890\n")
+        empty = Path(d, "empty")
+        empty.mkdir()
+        Path(d, "broken").mkdir()
+        Path(d, "broken", "data.local.json").write_text("{not json")
+        Path(d, "broken", "README.md").write_text("nothing to see\n")
+        for label, args in (("unknown option", ["--pubic", "--no-external", d]),
+                            ("--self-test with a path", ["--self-test", d]),
+                            ("unparsable local file", ["--public", "--no-external", str(Path(d, "broken"))]),
+                            ("missing path", ["--no-external", str(Path(d, "nope"))]),
+                            ("empty folder", ["--no-external", str(empty)])):
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = main(args)
+            if code != 2:
+                failed += 1
+                print(f"FAILED: {label} should exit with 2, got {code}")
     print("self-test ok" if not failed else f"{failed} case(s) failed")
     return 1 if failed else 0
 
 
 def main(argv):
+    if "-h" in argv or "--help" in argv:
+        print(__doc__.strip())
+        return 0
+    unknown = [a for a in argv if a.startswith("-") and a not in KNOWN_FLAGS]
+    if unknown:
+        print(f"Unknown option: {', '.join(unknown)}. Known options: {', '.join(sorted(KNOWN_FLAGS))}.\n"
+              "Nothing was checked.")
+        return 2
     if "--self-test" in argv:
+        if any(not a.startswith("-") for a in argv):
+            print("--self-test runs on its own and scans no path. Nothing was checked.")
+            return 2
         return self_test()
     public = "--public" in argv
     external = "--no-external" not in argv
-    paths = [a for a in argv if not a.startswith("--")]
+    paths = [a for a in argv if not a.startswith("-")]
     if not paths:
         print(__doc__.strip())
         return 2
-    found = 0
+    missing = [p for p in paths if not Path(p).exists()]
+    if missing:
+        print(f"Path not found: {', '.join(missing)}.\nNothing was checked.")
+        return 2
+    local_ids, unparsed = set(), []
+    if public:
+        for f in iter_files(paths):
+            if is_local(f) and f.suffix == ".json":
+                try:
+                    local_ids |= collect_local_ids(json.loads(read_text(f) or ""))
+                except (OSError, ValueError):
+                    unparsed.append(str(f))
+    id_pattern = local_id_pattern(local_ids)
+    found = scanned = 0
     skipped = []
     for f in iter_files(paths):
         try:
@@ -353,24 +496,38 @@ def main(argv):
         if text is None:
             skipped.append(f"{f} (binary)")
             continue
+        scanned += 1
+        in_public_file = public and not is_local(f)
         for n, line in enumerate(text.splitlines(), 1):
-            for label, value in scan_line(line, public and not is_local(f)):
+            for label, value in scan_line(line, in_public_file, id_pattern if in_public_file else None):
                 found += 1
                 print(f"{f}:{n}: {label}: {redact(value)}")
+    for s in skipped:
+        print(f"Skipped, not scanned: {s}")
+    if not scanned:
+        print(f"No readable file under {', '.join(paths)}.\nNothing was checked.")
+        return 2
     tools, tools_failed = [], []
     if external:
         n, tools, tools_failed = run_external(paths)
         found += n
-    for s in skipped:
-        print(f"Skipped, not scanned: {s}")
+    for f in unparsed:
+        print(f"Could not parse {f}: its IDs were not cross-checked.")
+    if unparsed and not found:
+        print("The ID check could not be done. Fix the file and run again.")
+        return 2
+    if public and not local_ids:
+        print("No IDs found in a *.local.json file: real IDs were checked by known shapes only "
+              "(act_, gid://, 15+ digits). Other ID formats were not checked.")
     if found:
         print(f"\n{found} finding(s). Replace them with a placeholder or an environment variable, "
               "or explain the false positive.")
         return 1
     if tools_failed:
         print(f"Not checked with {', '.join(tools_failed)} (the tool failed; see above).")
-    print("No known secret or personal-data pattern found"
+    print(f"No known secret or personal-data pattern found in {scanned} file(s)"
           + (f" (also checked with {', '.join(tools)})" if tools else "")
+          + (f"; no ID from *.local.json ({len(local_ids)} checked) outside the local files" if local_ids else "")
           + ". Names, addresses and free text can't be detected: review the samples by hand.")
     return 0
 
