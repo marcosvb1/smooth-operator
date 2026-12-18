@@ -16,7 +16,8 @@ A ideia vem da skill `eli5` ("explain like I'm 5"), um prompt de uma linha: *"Ex
 3. **Diga onde a comparação quebra.** Toda analogia mente em algum ponto. Um quadro final "Onde a comparação falha" evita que a pessoa saia com uma ideia torta.
 4. **Zero jargão sem tradução.** Termo técnico só aparece depois que o desenho já mostrou a coisa, e aparece como etiqueta: "isso aqui tem nome: *latência*".
 5. **Humor de boteco, respeito de almoço de domingo.** Pode brincar, pode usar gíria leve e meme conhecido. Não pode estereótipo de região, gênero, classe ou religião, nem piada às custas de grupo nenhum. Varie as regiões: o Brasil não é só Rio e São Paulo (tem açaí em Belém, chimarrão no Sul, feira de Caruaru, forró, tacacá, pão de queijo).
-6. **Correção primeiro.** Simplificar é cortar detalhe, não inventar. Números, datas e fatos têm que estar certos; se não tiver certeza de um dado, deixe de fora ou diga que é aproximado.
+6. **Gente real com foto, gente genérica sem caricatura.** Se o assunto envolve uma pessoa real (cientista, político, empresário, artista), mostre uma foto de verdade dela, não um desenho; veja "Pessoas" em [references/desenho.md](references/desenho.md). Personagens inventados são gente comum: o sotaque brasileiro mora no lugar e nos objetos da cena, não na pessoa (nada de nome folclórico, chapéu de cangaceiro ou fantasia regional em todo quadro). Quando aparece mais de uma pessoa, varie tom de pele, cabelo, idade e gênero dentro da mesma página.
+7. **Correção primeiro.** Simplificar é cortar detalhe, não inventar. Números, datas e fatos têm que estar certos; se não tiver certeza de um dado, deixe de fora ou diga que é aproximado.
 
 ## Fluxo
 
@@ -39,7 +40,7 @@ Antes de desenhar, escreva para si (não mostre):
 
 ### 3. Montar a página
 
-Uma página HTML única, autocontida (CSS e SVG inline, nada externo), que abre em qualquer navegador. Se usar Google Fonts, sempre com fallback do sistema (`font-family: "Baloo 2", system-ui, sans-serif`), porque alguns ambientes bloqueiam fontes externas. Estrutura:
+Uma página HTML única, autocontida (CSS e SVG inline, nada externo, com uma exceção: a foto de uma pessoa real, quando não der para embuti-la), que abre em qualquer navegador. Se usar Google Fonts, sempre com fallback do sistema (`font-family: "Baloo 2", system-ui, sans-serif`), porque alguns ambientes bloqueiam fontes externas. Estrutura:
 
 1. **Capa**: título com graça (ex.: "Inflação, ou: por que o pão de queijo ficou caro") + a frase de almoço em destaque + um desenho grande.
 2. **Quadros** (3 a 6): cada um com desenho grande (ocupa a maior parte da largura), um título de até 6 palavras e no máximo duas frases. Numere os quadros, como uma história em quadrinhos.
@@ -53,7 +54,7 @@ Detalhes de desenho e layout em [references/desenho.md](references/desenho.md). 
 
 - **Onde existe artifact** (claude.ai, Cowork, ou uma ferramenta que publica páginas): crie o artifact HTML; se a ferramenta devolver um link, mande o link.
 - **Onde dá para gravar arquivo** (Claude Code, Cowork): salve como `<tema>-desenhado.html` na pasta de trabalho e diga o caminho.
-- **Onde só existe texto** (terminal sem arquivo, chat sem artifact, ou a pessoa pediu "só aqui na conversa"): faça a versão de bolso em Markdown, com os mesmos quadros desenhados em ASCII dentro de blocos de código, cada um com no máximo 12 linhas de altura e 60 colunas de largura, e a legenda curta embaixo.
+- **Onde só existe texto** (terminal sem arquivo, chat sem artifact, ou a pessoa pediu "só aqui na conversa"): faça a versão de bolso em Markdown, com os mesmos quadros desenhados em ASCII dentro de blocos de código, cada um com no máximo 12 linhas de altura e 60 colunas de largura, e a legenda curta embaixo. Pessoa real nesse modo não vira boneco ASCII: aparece pelo nome.
 
 Depois de entregar a página ou o arquivo, não repita a explicação no chat: uma linha com o link ou caminho e a frase de almoço basta. No modo só texto, a resposta é a própria versão de bolso.
 
@@ -74,11 +75,12 @@ Tema: o que é latência.
 
 ## Antes de entregar, confira
 
-- [ ] Dá para entender a ideia só olhando os desenhos, sem ler nada?
+- [ ] Dá para entender a ideia só olhando os desenhos (e as fotos, se houver), sem ler nada?
 - [ ] Cada desenho é uma cena com lugar, personagem e ação, e não um diagrama?
 - [ ] Cada comparação é fiel ao mecanismo, e a falha dela está declarada?
 - [ ] Nenhum termo técnico apareceu antes de ser mostrado?
 - [ ] Nenhum quadro tem mais de duas frases?
 - [ ] Os fatos e números estão certos?
 - [ ] O humor não pisa em ninguém?
+- [ ] Pessoa real aparece com foto livre e crédito (ou, sem foto, o cartão com o nome), nunca desenhada? As pessoas inventadas variam de tom de pele e não viraram caricatura regional?
 - [ ] A página funciona no celular e no modo escuro?

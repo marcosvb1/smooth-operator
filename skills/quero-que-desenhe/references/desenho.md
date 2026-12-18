@@ -5,17 +5,41 @@
 O erro mais comum é desenhar caixinha, seta e bonequinho de palito. Isso explica, mas não encanta e serve para qualquer assunto. Cada quadro é uma **cena de gibi**:
 
 - **Um lugar**: cozinha de azulejo, balcão de padaria com toldo listrado, feira, ponto de ônibus, sala com sofá e TV. Pinte o fundo (parede, chão, céu); quadro com fundo branco parece slide.
-- **Um personagem fixo** que atravessa a página e muda de expressão a cada quadro (feliz, aflito, em dúvida, orgulhoso). Defina o corpo uma vez como `<symbol>` e troque só o rosto e os braços. Varie tom de pele e gênero entre páginas diferentes.
+- **Um personagem fixo** que atravessa a página e muda de expressão a cada quadro (feliz, aflito, em dúvida, orgulhoso). Defina o corpo uma vez como `<symbol>` e troque só o rosto e os braços. Veja "Pessoas" abaixo.
 - **Algo acontecendo**: ação e consequência no mesmo quadro (o bolo sola e sai fumaça; o pedido chega e o sino toca).
 - **Recursos de gibi**: balão de fala, balão de pensamento, onomatopeia num estouro amarelo (PUFF!, PLIM!, TCHUM!), gotinha de suor, linhas de movimento, vapor saindo da xícara.
 - **Objetos com detalhe de verdade**: ímã de abacaxi na geladeira, mancha de café no caderno, comanda de padaria, toalha xadrez. O detalhe brasileiro está no objeto, não só no texto.
 - **Tamanho comunica**: muito dinheiro é uma pilha alta; pouco tempo é um relógio pequeno.
 
-Teste: tape o texto do quadro. Se o desenho sozinho não conta o que está acontecendo, refaça a cena.
+Teste: tape o texto do quadro.
+
+## Pessoas
+
+### Pessoa real: foto, não desenho
+
+Quando a explicação passa por alguém que existe ou existiu (Einstein, o presidente do Banco Central, a fundadora de uma empresa), use uma **foto de verdade** dessa pessoa. Desenhar gente real vira caricatura e erra o rosto.
+
+- Fonte: só imagem de licença livre (domínio público ou Creative Commons), de preferência do Wikimedia Commons. Nada de foto tirada de site de notícia ou banco de imagem pago. Pegue a URL direta do arquivo em `upload.wikimedia.org` pela página da pessoa na Wikipédia ou pela API (`https://commons.wikimedia.org/w/api.php?action=query&titles=File:<arquivo>&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=400&format=json`), e confira que a URL abre antes de usar (a API do Wikimedia pede um `User-Agent` descritivo; sem ele pode responder 429). Não invente URL de imagem.
+- Na página: `<figure class="painel foto">` com `<img src="..." alt="Foto de <nome>" loading="lazy">` em moldura de polaroide (borda branca grossa, leve rotação) e uma legenda curta com nome e crédito/licença (`Foto: Autor, CC BY-SA 4.0, via Wikimedia Commons`). Se der para baixar o arquivo, embuta como `data:` URI (redimensionado para uns 400 px de largura) para a página continuar autocontida. Se não, a imagem externa é a única exceção à regra de nada externo, e o `<img>` leva `onerror` que troca a foto pelo cartão de fallback abaixo, porque alguns ambientes de artifact bloqueiam imagem externa.
+- Fallback: se não achar foto livre ou o ambiente não tiver rede, ponha um cartão com o nome e uma linha sobre quem é, sem rosto desenhado. No modo só texto, cite o nome e, se você conferiu a foto, dê o link da página do arquivo no Commons (`commons.wikimedia.org/wiki/File:...`); sem ter conferido, só o nome.
+- A pessoa real pode aparecer no quadro como foto colada na cena (um porta-retrato na parede, um recorte de jornal na mão do personagem), mas o rosto é sempre a foto.
+
+### Pessoas inventadas: gente comum, de todo tipo
+
+- **Variedade na mesma página**: quando a cena tem mais de uma pessoa (a fila, a feira, a família), cada uma tem tom de pele, cabelo, idade e corpo diferentes. Não deixe todo mundo com a mesma cor, qualquer que seja. Entre páginas diferentes, alterne também quem é o personagem fixo (tom de pele, gênero, idade).
+- **Uma paleta de pele com pelo menos cinco tons**, do mais claro ao mais escuro, como classes CSS (`.pele1` a `.pele5`), e use várias delas:
+
+```css
+.pele1{fill:#f6d7c3} .pele2{fill:#e8b893} .pele3{fill:#c98e62} .pele4{fill:#8d5a3b} .pele5{fill:#5a3825}
+```
+
+- **Sem brasileirismo forçado na pessoa**: o personagem é alguém comum, de roupa comum, com nome comum ou sem nome ("a moça do caixa", "o cliente"). Nada de nome folclórico em todo quadro, chapéu de palha, camisa da seleção ou fantasia regional como uniforme. O jeito brasileiro fica no cenário e nos objetos (o toldo da padaria, o ímã de geladeira, a comanda), e na comparação.
+- O personagem fixo segue igual do começo ao fim da página; a variedade está em quem contracena com ele.
+- Para reaproveitar o mesmo `<symbol>` com peles diferentes, pinte a pele com `fill="var(--pele)"` dentro do símbolo e defina a cor em cada `<use>` (`<use href="#pessoa" style="--pele:#8d5a3b"/>`). Se o desenho sozinho não conta o que está acontecendo, refaça a cena.
 
 ## Estilo e técnica do SVG
 
-- Traço de tinta grosso e escuro (`stroke-width` 4, finos de 2.5), cantos arredondados, **cores chapadas preenchendo tudo**. Use classes CSS (`.s`, `.pele`, `.camisa`...) para não repetir atributos.
+- Traço de tinta grosso e escuro (`stroke-width` 4, finos de 2.5), cantos arredondados, **cores chapadas preenchendo tudo**. Use classes CSS (`.s`, `.pele1` a `.pele5`, `.camisa`...) para não repetir atributos.
 - Traço de mão: um filtro aplicado à cena inteira deixa as linhas levemente tremidas, como desenho à mão:
 
 ```html
@@ -81,10 +105,10 @@ Quando houver navegador ou ferramenta de preview, olhe a página uma vez a 390 p
 
   <section class="quadro">
     <figure class="painel">
-      <svg role="img" viewBox="0 0 400 320"><title>Seu Zé, de avental, anota na caderneta o fiado de uma cliente no balcão da venda</title><g filter="url(#rabisco)">...</g></svg>
+      <svg role="img" viewBox="0 0 400 320"><title>O dono da venda, de avental, anota na caderneta o fiado de uma cliente no balcão</title><g filter="url(#rabisco)">...</g></svg>
     </figure>
     <div class="legenda">
-      <h2><span class="num">1</span> O seu Zé e a caderneta</h2>
+      <h2><span class="num">1</span> O fiado na caderneta</h2>
       <p>Duas frases, no máximo.</p>
     </div>
   </section>
@@ -110,3 +134,6 @@ Quando houver navegador ou ferramenta de preview, olhe a página uma vez a 390 p
 - `viewBox` largo demais: no celular vira tirinha ilegível.
 - Seis quadros com seis universos diferentes: a pessoa perde o fio.
 - Balão, objeto ou estouro tampando o rosto do personagem ou outro texto.
+- Todas as pessoas da página com o mesmo tom de pele.
+- Pessoa real desenhada em vez de mostrada em foto; ou foto sem crédito.
+- Personagem fantasiado de "brasileiro típico" (chapéu de palha, camisa da seleção, nome folclórico) sem motivo na história.

@@ -85,7 +85,7 @@ Use para não deixar tudo no Sudeste: feira de Caruaru, Ver-o-Peso, Mercado Cent
 
 ## Evite
 
-- Estereótipos do tipo "o povo de tal lugar é assim", e os de gênero, classe ou religião.
+- Estereótipos do tipo "o povo de tal lugar é assim", e os de gênero, classe, cor ou religião. As cenas são brasileiras; as pessoas nelas são gente comum, de todos os tons de pele, sem fantasia regional.
 - Personagens, marcas e mascotes protegidos desenhados ou citados como protagonistas (Turma da Mônica, Chaves, personagens de novela): cite a cena, não o personagem.
 - Política partidária e futebol de um time só: use "o seu time", não "o Flamengo".
 - Referências que exigem ter vivido uma época específica, a menos que a pessoa tenha dado esse sinal.
