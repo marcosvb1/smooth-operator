@@ -65,7 +65,7 @@
       "source": "./skills",
       "strict": false,
       "description": "Explains any topic in Brazilian Portuguese as if you knew nothing about it: an HTML page with big drawings, few words and everyday Brazilian references (Pix, feira, fila do banco), with a plain-text ASCII fallback.",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "category": "productivity",
       "keywords": [
         "eli5",

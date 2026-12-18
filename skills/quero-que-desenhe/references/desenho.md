@@ -1,13 +1,28 @@
 # Como desenhar a página
 
+## Escolha o estilo
+
+Gibi é o padrão, não a regra. Escolha **um estilo por página** pelo tema e por quem vai ler. Se a pessoa pediu um estilo ("tipo infográfico", "estilo planta", "mais sério"), use o dela. Na dúvida: gibi para assunto do dia a dia em tom leve, editorial para assunto sério ou leitura de trabalho.
+
+| Estilo | Combina com | Como fica |
+| --- | --- | --- |
+| **Gibi** (padrão) | dia a dia, público leigo, tom leve | traço preto grosso, cor chapada, balão, onomatopeia, filtro de rabisco |
+| **Editorial** (ilustração de revista) | economia, saúde, política, trabalho, quando o humor atrapalha | formas geométricas chapadas sem contorno preto, 3 ou 4 cores e neutros, gente estilizada com rosto simples, muito respiro, sem onomatopeia |
+| **Planta técnica** (blueprint) | como uma coisa funciona por dentro: motor, rede, prédio, máquina | fundo azul-marinho ou papel quadriculado, traço branco fino, corte, vista explodida, cotas e etiquetas com linha de chamada |
+| **Caderno** (ou lousa) | conta, matemática, passo a passo, aula | papel pautado ou lousa verde, traço de caneta ou giz, seta à mão, anotação na margem, marca-texto |
+| **Isométrico** | sistema com várias partes que conversam: cidade, fábrica, logística, internet | blocos em 30°, sombra suave, cores pastel, pessoas miúdas cuidando de cada parte |
+| **Colagem** | história, cultura, linha do tempo, quando há fotos reais | papel rasgado, fita adesiva, foto livre recortada junto com formas chapadas e textura de papel |
+
+Valem para todos os estilos: cena e não diagrama (até a planta técnica desenha o objeto real, não caixinhas), SVG à mão, `viewBox` de 400, as regras de pessoas e de acessibilidade abaixo. Não misture estilos entre quadros. Depois de entregar, diga numa linha qual estilo usou e que dá para trocar.
+
 ## Cena, não diagrama
 
-O erro mais comum é desenhar caixinha, seta e bonequinho de palito. Isso explica, mas não encanta e serve para qualquer assunto. Cada quadro é uma **cena de gibi**:
+O erro mais comum é desenhar caixinha, seta e bonequinho de palito. Isso explica, mas não encanta e serve para qualquer assunto. Cada quadro é uma **cena** (os exemplos abaixo são do estilo gibi; adapte ao estilo escolhido):
 
 - **Um lugar**: cozinha de azulejo, balcão de padaria com toldo listrado, feira, ponto de ônibus, sala com sofá e TV. Pinte o fundo (parede, chão, céu); quadro com fundo branco parece slide.
 - **Um personagem fixo** que atravessa a página e muda de expressão a cada quadro (feliz, aflito, em dúvida, orgulhoso). Defina o corpo uma vez como `<symbol>` e troque só o rosto e os braços. Veja "Pessoas" abaixo.
 - **Algo acontecendo**: ação e consequência no mesmo quadro (o bolo sola e sai fumaça; o pedido chega e o sino toca).
-- **Recursos de gibi**: balão de fala, balão de pensamento, onomatopeia num estouro amarelo (PUFF!, PLIM!, TCHUM!), gotinha de suor, linhas de movimento, vapor saindo da xícara.
+- **Recursos de gibi** (só no estilo gibi; nos outros, o equivalente: etiqueta com linha de chamada na planta, anotação na margem no caderno, destaque de cor no editorial): balão de fala, balão de pensamento, onomatopeia num estouro amarelo (PUFF!, PLIM!, TCHUM!), gotinha de suor, linhas de movimento, vapor saindo da xícara.
 - **Objetos com detalhe de verdade**: ímã de abacaxi na geladeira, mancha de café no caderno, comanda de padaria, toalha xadrez. O detalhe brasileiro está no objeto, não só no texto.
 - **Tamanho comunica**: muito dinheiro é uma pilha alta; pouco tempo é um relógio pequeno.
 
@@ -61,7 +76,7 @@ Quando a explicação passa por alguém que existe ou existiu (Einstein, o presi
 
 ## Paleta e tema
 
-O painel desenhado é **papel impresso**: fundo creme, tinta escura e cores fixas, iguais nos dois temas, com borda grossa e sombra dura (`box-shadow: 7px 7px 0`), como um quadrinho colado na página. Só a página em volta muda no modo escuro:
+No estilo gibi, o painel desenhado é **papel impresso**: fundo creme, tinta escura e cores fixas, iguais nos dois temas, com borda grossa e sombra dura (`box-shadow: 7px 7px 0`), como um quadrinho colado na página. Só a página em volta muda no modo escuro:
 
 ```css
 :root { --fundo:#fbf3e4; --texto:#2a1f14; --nota:#fde68a; --sombra:#2a1f14; }
@@ -72,6 +87,8 @@ body { background: var(--fundo); color: var(--texto); }
 ```
 
 Cores de feira e de bandeirinha: amarelo, verde, azul, vermelho, rosa, sem cara de bandeira nacional.
+
+Nos outros estilos, a ideia é a mesma (o painel tem cores fixas, iguais nos dois temas, e só a página em volta muda), com a paleta do estilo: editorial com poucas cores sóbrias sem contorno; planta técnica azul-marinho `#123a63` e traço `#eaf4ff`; caderno com papel `#fdfbf3`, pauta azul clara e caneta `#1d3c8f`, ou lousa `#2f4a3a` e giz `#f3f1e7`; isométrico em pastéis; colagem com papel kraft e cores de recorte. Borda e sombra dura são do gibi; nos outros, borda fina ou nenhuma.
 
 ## Layout da página
 

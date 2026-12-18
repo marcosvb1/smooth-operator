@@ -1,6 +1,6 @@
 ---
 name: quero-que-desenhe
-description: "Explica um assunto do zero numa página HTML com desenhos grandes em SVG, pouco texto e comparações do dia a dia brasileiro; em ambiente só texto, desenha em ASCII. Use quando a pessoa pedir uma explicação desenhada ou para leigo, sobre qualquer tema (tecnologia, finanças, ciência, um documento técnico): \"quero que desenhe\", \"desenha pra mim\", \"explica desenhando\", \"me explica como se eu tivesse 5 anos\", \"explica pra leigo\", \"ELI5\", \"faz uma página desenhada explicando X\". Não use para respostas curtas, análise aprofundada, dúvidas de código no meio de uma tarefa, nem quando a pessoa diz \"quer que eu desenhe?\" reclamando que não foi entendida."
+description: "Explica um assunto do zero numa página HTML com desenhos grandes em SVG (gibi, editorial, planta técnica, caderno e outros estilos), pouco texto e comparações do dia a dia brasileiro; em ambiente só texto, desenha em ASCII. Use quando a pessoa pedir uma explicação desenhada ou para leigo, sobre qualquer tema (tecnologia, finanças, ciência, um documento técnico): \"quero que desenhe\", \"desenha pra mim\", \"explica desenhando\", \"me explica como se eu tivesse 5 anos\", \"explica pra leigo\", \"ELI5\", \"faz uma página desenhada explicando X\". Não use para respostas curtas, análise aprofundada, dúvidas de código no meio de uma tarefa, nem quando a pessoa diz \"quer que eu desenhe?\" reclamando que não foi entendida."
 ---
 
 # Quero que desenhe
@@ -11,7 +11,7 @@ A ideia vem da skill `eli5` ("explain like I'm 5"), um prompt de uma linha: *"Ex
 
 ## Princípios
 
-1. **O desenho explica, o texto legenda.** Cada quadro é uma cena de gibi (um lugar, um personagem com expressão, algo acontecendo) que sozinha já conta a ideia; o texto do lado tem no máximo duas frases curtas. Caixinha e seta não é cena. Se precisou de um parágrafo, o desenho está errado.
+1. **O desenho explica, o texto legenda.** Cada quadro é uma cena (um lugar ou um objeto de verdade, alguém ou algo acontecendo) que sozinha já conta a ideia; o texto do lado tem no máximo duas frases curtas. Caixinha e seta não é cena. Se precisou de um parágrafo, o desenho está errado.
 2. **Uma comparação brasileira por ideia, e ela tem que ser fiel.** A comparação serve ao conceito, não o contrário. Antes de usar, confira se o mecanismo é o mesmo (quem faz o quê, em que ordem, o que acontece quando dá errado). Comparação engraçada e errada é pior que nenhuma.
 3. **Diga onde a comparação quebra.** Toda analogia mente em algum ponto. Um quadro final "Onde a comparação falha" evita que a pessoa saia com uma ideia torta.
 4. **Zero jargão sem tradução.** Termo técnico só aparece depois que o desenho já mostrou a coisa, e aparece como etiqueta: "isso aqui tem nome: *latência*".
@@ -48,7 +48,7 @@ Uma página HTML única, autocontida (CSS e SVG inline, nada externo, com uma ex
 4. **Resumo de bolso**: 3 bullets que cabem num print de celular.
 5. **Pra ir mais fundo** (opcional): 2 ou 3 perguntas que a pessoa pode fazer em seguida.
 
-Detalhes de desenho e layout em [references/desenho.md](references/desenho.md). Leia antes de escrever o primeiro SVG.
+Antes de desenhar, escolha **um estilo** para a página inteira: gibi é o padrão, mas editorial, planta técnica, caderno, isométrico e colagem combinam melhor com certos temas, e se a pessoa pediu um estilo, vale o dela. Estilos, desenho e layout em [references/desenho.md](references/desenho.md). Leia antes de escrever o primeiro SVG.
 
 ### 4. Entregar
 
@@ -56,7 +56,7 @@ Detalhes de desenho e layout em [references/desenho.md](references/desenho.md). 
 - **Onde dá para gravar arquivo** (Claude Code, Cowork): salve como `<tema>-desenhado.html` na pasta de trabalho e diga o caminho.
 - **Onde só existe texto** (terminal sem arquivo, chat sem artifact, ou a pessoa pediu "só aqui na conversa"): faça a versão de bolso em Markdown, com os mesmos quadros desenhados em ASCII dentro de blocos de código, cada um com no máximo 12 linhas de altura e 60 colunas de largura, e a legenda curta embaixo. Pessoa real nesse modo não vira boneco ASCII: aparece pelo nome.
 
-Depois de entregar a página ou o arquivo, não repita a explicação no chat: uma linha com o link ou caminho e a frase de almoço basta. No modo só texto, a resposta é a própria versão de bolso.
+Depois de entregar a página ou o arquivo, não repita a explicação no chat: uma linha com o link ou caminho e a frase de almoço basta, mais meia linha dizendo o estilo usado e que dá para pedir outro. No modo só texto, a resposta é a própria versão de bolso.
 
 ## Exemplo de quadro em ASCII (modo só texto)
 
@@ -76,7 +76,7 @@ Tema: o que é latência.
 ## Antes de entregar, confira
 
 - [ ] Dá para entender a ideia só olhando os desenhos (e as fotos, se houver), sem ler nada?
-- [ ] Cada desenho é uma cena com lugar, personagem e ação, e não um diagrama?
+- [ ] Cada desenho é uma cena, e não um diagrama de caixinhas? A página inteira usa um estilo só, que combina com o tema?
 - [ ] Cada comparação é fiel ao mecanismo, e a falha dela está declarada?
 - [ ] Nenhum termo técnico apareceu antes de ser mostrado?
 - [ ] Nenhum quadro tem mais de duas frases?
