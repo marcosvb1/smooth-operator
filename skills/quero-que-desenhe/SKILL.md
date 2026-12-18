@@ -1,6 +1,6 @@
 ---
 name: quero-que-desenhe
-description: "Explica um assunto do zero numa página HTML com desenhos grandes em SVG (gibi, editorial, planta técnica, caderno e outros estilos), pouco texto e comparações do dia a dia brasileiro; em ambiente só texto, desenha em ASCII. Use quando a pessoa pedir uma explicação desenhada ou para leigo, sobre qualquer tema (tecnologia, finanças, ciência, um documento técnico): \"quero que desenhe\", \"desenha pra mim\", \"explica desenhando\", \"me explica como se eu tivesse 5 anos\", \"explica pra leigo\", \"ELI5\", \"faz uma página desenhada explicando X\". Não use para respostas curtas, análise aprofundada, dúvidas de código no meio de uma tarefa, nem quando a pessoa diz \"quer que eu desenhe?\" reclamando que não foi entendida."
+description: "Explica um assunto do zero numa página HTML com desenhos grandes em SVG (editorial, infográfico, isométrico, colagem ou gibi), pouco texto e comparações do dia a dia brasileiro; em ambiente só texto, desenha em ASCII. Use quando a pessoa pedir uma explicação desenhada ou para leigo, sobre qualquer tema (tecnologia, finanças, ciência, um documento técnico): \"quero que desenhe\", \"desenha pra mim\", \"explica desenhando\", \"me explica como se eu tivesse 5 anos\", \"explica pra leigo\", \"ELI5\", \"faz uma página desenhada explicando X\". Não use para respostas curtas, análise aprofundada, dúvidas de código no meio de uma tarefa, nem quando a pessoa diz \"quer que eu desenhe?\" reclamando que não foi entendida."
 ---
 
 # Quero que desenhe
@@ -48,7 +48,7 @@ Uma página HTML única, autocontida (CSS e SVG inline, nada externo, com uma ex
 4. **Resumo de bolso**: 3 bullets que cabem num print de celular.
 5. **Pra ir mais fundo** (opcional): 2 ou 3 perguntas que a pessoa pode fazer em seguida.
 
-Antes de desenhar, escolha **um estilo** para a página inteira: gibi é o padrão, mas editorial, planta técnica, caderno, isométrico e colagem combinam melhor com certos temas, e se a pessoa pediu um estilo, vale o dela. Estilos, desenho e layout em [references/desenho.md](references/desenho.md). Leia antes de escrever o primeiro SVG.
+Antes de desenhar, escolha **um estilo** para a página inteira: editorial é o padrão; infográfico, isométrico, colagem e gibi combinam melhor com certos temas, e se a pessoa pediu um estilo, vale o dela. Fora do gibi, o desenho tem que parecer ilustração finalizada, não rascunho. Estilos, desenho e layout em [references/desenho.md](references/desenho.md). Leia antes de escrever o primeiro SVG.
 
 ### 4. Entregar
 
@@ -76,7 +76,7 @@ Tema: o que é latência.
 ## Antes de entregar, confira
 
 - [ ] Dá para entender a ideia só olhando os desenhos (e as fotos, se houver), sem ler nada?
-- [ ] Cada desenho é uma cena, e não um diagrama de caixinhas? A página inteira usa um estilo só, que combina com o tema?
+- [ ] Cada desenho é uma cena, e não um diagrama de caixinhas? A página inteira usa um estilo só, que combina com o tema, e parece ilustração pronta (profundidade, luz, sombra), não rascunho?
 - [ ] Cada comparação é fiel ao mecanismo, e a falha dela está declarada?
 - [ ] Nenhum termo técnico apareceu antes de ser mostrado?
 - [ ] Nenhum quadro tem mais de duas frases?

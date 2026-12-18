@@ -2,18 +2,35 @@
 
 ## Escolha o estilo
 
-Gibi é o padrão, não a regra. Escolha **um estilo por página** pelo tema e por quem vai ler. Se a pessoa pediu um estilo ("tipo infográfico", "estilo planta", "mais sério"), use o dela. Na dúvida: gibi para assunto do dia a dia em tom leve, editorial para assunto sério ou leitura de trabalho.
+Cada página usa **um estilo só**, escolhido pelo tema e por quem vai ler. Se a pessoa pediu um estilo ("tipo infográfico", "mais sério", "estilo gibi"), use o dela. Sem pedido, o padrão é o **editorial**; gibi só quando o tom é leve de propósito (criança, brincadeira, a pessoa pediu).
 
 | Estilo | Combina com | Como fica |
 | --- | --- | --- |
-| **Gibi** (padrão) | dia a dia, público leigo, tom leve | traço preto grosso, cor chapada, balão, onomatopeia, filtro de rabisco |
-| **Editorial** (ilustração de revista) | economia, saúde, política, trabalho, quando o humor atrapalha | formas geométricas chapadas sem contorno preto, 3 ou 4 cores e neutros, gente estilizada com rosto simples, muito respiro, sem onomatopeia |
-| **Planta técnica** (blueprint) | como uma coisa funciona por dentro: motor, rede, prédio, máquina | fundo azul-marinho ou papel quadriculado, traço branco fino, corte, vista explodida, cotas e etiquetas com linha de chamada |
-| **Caderno** (ou lousa) | conta, matemática, passo a passo, aula | papel pautado ou lousa verde, traço de caneta ou giz, seta à mão, anotação na margem, marca-texto |
-| **Isométrico** | sistema com várias partes que conversam: cidade, fábrica, logística, internet | blocos em 30°, sombra suave, cores pastel, pessoas miúdas cuidando de cada parte |
-| **Colagem** | história, cultura, linha do tempo, quando há fotos reais | papel rasgado, fita adesiva, foto livre recortada junto com formas chapadas e textura de papel |
+| **Editorial** (padrão) | quase tudo: economia, saúde, tecnologia, trabalho | ilustração de revista: formas chapadas sem contorno preto, 4 ou 5 cores com uma de destaque, gente com proporção de gente, luz e sombra em camadas, grão leve |
+| **Infográfico** | quando o assunto tem número, comparação ou ordem de grandeza | gráfico desenhado à mão do jeito certo (cascata, barra, escala, mapa), tipografia limpa, cor só onde carrega sentido, uma ilustração pequena para dar contexto |
+| **Isométrico** | sistema com várias partes que conversam: cidade, fábrica, logística, internet | blocos em 30° com três faces sombreadas (topo claro, lados em dois tons), janelas e detalhes, pessoas miúdas fazendo algo |
+| **Colagem** | história, cultura, linha do tempo, quando há fotos reais | foto livre recortada junto com formas chapadas, papel com textura, composição de revista |
+| **Gibi** | tom leve de propósito, público infantil, quando pedirem | traço preto grosso, cor chapada, balão, onomatopeia, filtro de rabisco |
 
-Valem para todos os estilos: cena e não diagrama (até a planta técnica desenha o objeto real, não caixinhas), SVG à mão, `viewBox` de 400, as regras de pessoas e de acessibilidade abaixo. Não misture estilos entre quadros. Depois de entregar, diga numa linha qual estilo usou e que dá para trocar.
+Valem para todos: cena e não diagrama de caixinhas, SVG à mão, `viewBox` de 400, as regras de pessoas e de acessibilidade abaixo. Não misture estilos entre quadros. Depois de entregar, diga numa linha qual estilo usou e que dá para trocar.
+
+## Acabamento: tem que parecer pronto, não rascunho
+
+Fora do gibi, o desenho tem que parecer ilustração finalizada, do tipo que sai numa revista ou num site bom. Evite clichê visual (planta azul de engenheiro, folha de caderno, lousa de giz): todo mundo já viu e parece improviso.
+
+- **Profundidade em três camadas**: fundo (céu ou parede com degradê suave), meio (cidade, móveis, prédios em tom mais escuro) e frente (personagem e objeto principal, com mais contraste).
+- **Cada cor em três tons**: base, sombra e luz. Sombra é uma forma chapada mais escura no lado oposto à luz, não um contorno.
+- **Luz**: uma fonte de luz por cena (sol, poste, tela do celular), com um brilho radial suave onde ela está.
+- **Gente com proporção de gente**: cabeça, pescoço, ombros, braços dobrados, pose que mostra a ação (sentada, apontando, olhando para cima). Nada de bonequinho de palito, círculo sobre retângulo ou pessoa de frente parada.
+- **Textura discreta**: grão de papel por filtro, com opacidade baixa:
+
+```html
+<filter id="grao" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .10"/></feComponentTransfer><feComposite in2="SourceGraphic" operator="in"/><feBlend in2="SourceGraphic" mode="multiply"/></filter>
+```
+
+- **Texto no desenho com tipografia limpa** (`Inter`, `system-ui`), em etiqueta arredondada com cor de destaque. Fonte de mão só no gibi.
+- **Isométrico**: projete com x' = (x − y)·cos 30°, y' = (x + y)·0,5 − z, e desenhe os blocos de trás para a frente (menor x + y primeiro), senão um prédio aparece por cima do outro.
+- Antes de entregar, olhe o print: tem algo cortado na borda, um objeto em cima do outro, ou alguma coisa que pareça feita às pressas? Refaça essa parte.
 
 ## Cena, não diagrama
 
@@ -22,7 +39,7 @@ O erro mais comum é desenhar caixinha, seta e bonequinho de palito. Isso explic
 - **Um lugar**: cozinha de azulejo, balcão de padaria com toldo listrado, feira, ponto de ônibus, sala com sofá e TV. Pinte o fundo (parede, chão, céu); quadro com fundo branco parece slide.
 - **Um personagem fixo** que atravessa a página e muda de expressão a cada quadro (feliz, aflito, em dúvida, orgulhoso). Defina o corpo uma vez como `<symbol>` e troque só o rosto e os braços. Veja "Pessoas" abaixo.
 - **Algo acontecendo**: ação e consequência no mesmo quadro (o bolo sola e sai fumaça; o pedido chega e o sino toca).
-- **Recursos de gibi** (só no estilo gibi; nos outros, o equivalente: etiqueta com linha de chamada na planta, anotação na margem no caderno, destaque de cor no editorial): balão de fala, balão de pensamento, onomatopeia num estouro amarelo (PUFF!, PLIM!, TCHUM!), gotinha de suor, linhas de movimento, vapor saindo da xícara.
+- **Recursos de gibi** (só no estilo gibi; nos outros, o equivalente: etiqueta arredondada com cor de destaque, seta fina, brilho): balão de fala, balão de pensamento, onomatopeia num estouro amarelo (PUFF!, PLIM!, TCHUM!), gotinha de suor, linhas de movimento, vapor saindo da xícara.
 - **Objetos com detalhe de verdade**: ímã de abacaxi na geladeira, mancha de café no caderno, comanda de padaria, toalha xadrez. O detalhe brasileiro está no objeto, não só no texto.
 - **Tamanho comunica**: muito dinheiro é uma pilha alta; pouco tempo é um relógio pequeno.
 
@@ -54,15 +71,15 @@ Quando a explicação passa por alguém que existe ou existiu (Einstein, o presi
 
 ## Estilo e técnica do SVG
 
-- Traço de tinta grosso e escuro (`stroke-width` 4, finos de 2.5), cantos arredondados, **cores chapadas preenchendo tudo**. Use classes CSS (`.s`, `.pele1` a `.pele5`, `.camisa`...) para não repetir atributos.
-- Traço de mão: um filtro aplicado à cena inteira deixa as linhas levemente tremidas, como desenho à mão:
+- No gibi: traço de tinta grosso e escuro (`stroke-width` 4, finos de 2.5), cantos arredondados, **cores chapadas preenchendo tudo**. Nos outros estilos, sem contorno preto: as formas se separam pela cor e pela sombra. Use classes CSS (`.s`, `.pele1` a `.pele5`, `.camisa`...) para não repetir atributos.
+- Traço de mão (só no gibi): um filtro aplicado à cena inteira deixa as linhas levemente tremidas, como desenho à mão:
 
 ```html
 <filter id="rabisco"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
 ```
 
 - Texturas por `<pattern>`: azulejo, xadrez de toalha, listras de toldo. Defina filtros, padrões e o personagem num `<svg width="0" height="0" style="position:absolute">` no começo da página (não use `display:none`, que quebra filtros em alguns navegadores).
-- Letras dentro do desenho com fonte de mão (por exemplo `"Patrick Hand"` do Google Fonts, com fallback `cursive`). Onomatopeia em fonte grossa e colorida.
+- No gibi, letras dentro do desenho com fonte de mão (por exemplo `"Patrick Hand"` do Google Fonts, com fallback `cursive`) e onomatopeia em fonte grossa e colorida.
 - Todo `<svg>` tem `role="img"` e um `<title>` que descreve a cena, para leitor de tela.
 - Antes de fechar, confira sobreposições: balão em cima do rosto, objeto tampando um texto, texto saindo do estouro.
 
@@ -88,7 +105,7 @@ body { background: var(--fundo); color: var(--texto); }
 
 Cores de feira e de bandeirinha: amarelo, verde, azul, vermelho, rosa, sem cara de bandeira nacional.
 
-Nos outros estilos, a ideia é a mesma (o painel tem cores fixas, iguais nos dois temas, e só a página em volta muda), com a paleta do estilo: editorial com poucas cores sóbrias sem contorno; planta técnica azul-marinho `#123a63` e traço `#eaf4ff`; caderno com papel `#fdfbf3`, pauta azul clara e caneta `#1d3c8f`, ou lousa `#2f4a3a` e giz `#f3f1e7`; isométrico em pastéis; colagem com papel kraft e cores de recorte. Borda e sombra dura são do gibi; nos outros, borda fina ou nenhuma.
+Nos outros estilos, a ideia é a mesma (o painel tem cores fixas, iguais nos dois temas, e só a página em volta muda), com a paleta do estilo: editorial com um fundo profundo ou areia (`#14213d`, `#f3e3cf`), um destaque quente (`#ef6f52`, `#f2b544`) e azuis intermediários; infográfico em fundo claro (`#f7f5f0`) com tinta `#1c2533` e uma cor por categoria; isométrico em pastéis com faces em dois tons; colagem com papel kraft e cores de recorte. Borda grossa e sombra dura são do gibi; nos outros, borda fina (2 px) ou nenhuma.
 
 ## Layout da página
 
@@ -113,7 +130,7 @@ Quando houver navegador ou ferramenta de preview, olhe a página uma vez a 390 p
   <style>/* paleta + layout acima */</style>
 </head>
 <body>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><!-- filtro rabisco, patterns, <symbol> do personagem --></defs></svg>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><!-- filtro de grão (ou rabisco, no gibi), patterns, <symbol> do personagem --></defs></svg>
   <header class="capa">
     <h1>Juros, ou: o aluguel do dinheiro</h1>
     <p class="vo">Quem pega dinheiro emprestado paga aluguel por ele.</p>
@@ -122,7 +139,7 @@ Quando houver navegador ou ferramenta de preview, olhe a página uma vez a 390 p
 
   <section class="quadro">
     <figure class="painel">
-      <svg role="img" viewBox="0 0 400 320"><title>O dono da venda, de avental, anota na caderneta o fiado de uma cliente no balcão</title><g filter="url(#rabisco)">...</g></svg>
+      <svg role="img" viewBox="0 0 400 320"><title>O dono da venda, de avental, anota na caderneta o fiado de uma cliente no balcão</title><g filter="url(#grao)">...</g></svg>
     </figure>
     <div class="legenda">
       <h2><span class="num">1</span> O fiado na caderneta</h2>
