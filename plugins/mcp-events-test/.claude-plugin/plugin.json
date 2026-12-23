@@ -1,0 +1,5 @@
+{
+  "name": "mcp-events-test",
+  "version": "0.1.0",
+  "description": "Temporary test plugin: a stdio MCP server that offers one MCP event (ping.received, revision 2026-07-28), to check whether a session can subscribe and be woken by it."
+}

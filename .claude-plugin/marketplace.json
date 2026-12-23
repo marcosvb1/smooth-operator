@@ -77,6 +77,17 @@
       "skills": [
         "./quero-que-desenhe"
       ]
+    },
+    {
+      "name": "mcp-events-test",
+      "source": "./plugins/mcp-events-test",
+      "description": "Temporary test plugin: one MCP event (ping.received) from a local stdio server, to test MCP events subscriptions.",
+      "category": "development",
+      "keywords": [
+        "mcp",
+        "events",
+        "test"
+      ]
     }
   ]
 }
