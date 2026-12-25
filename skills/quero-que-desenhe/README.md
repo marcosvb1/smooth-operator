@@ -8,45 +8,19 @@
 
 ## Como fica
 
-<img src="../../docs/quero-que-desenhe/exemplo.jpg" alt="Página de exemplo no celular: Relatividade, ou por que o relógio do GPS vem errado de fábrica. Tem a frase de almoço, a foto de Einstein com crédito, três quadros desenhados (uma rodoviária, um satélite sobre a cidade, uma moça perdida no mapa), o quadro de onde a comparação falha e o resumo de bolso." width="300" align="right">
+![Exemplo em blocos, com o pedido “me explica a relatividade desenhando”: a frase de almoço, a foto de Einstein com crédito, três quadros desenhados (uma rodoviária, um satélite sobre a cidade, uma moça perdida no mapa), onde a comparação falha e o resumo de bolso.](../../docs/quero-que-desenhe/pagina.png)
 
-Pedido: *"me explica a relatividade desenhando"*. A página do lado é o que volta, vista num celular:
-
-- **Capa** com um título que tem graça e a **frase de almoço**, o assunto inteiro numa frase que qualquer pessoa entende na mesa de domingo.
-- **Foto de verdade** quando o assunto passa por uma pessoa real, com o crédito da licença. Gente real nunca é desenhada.
-- **De 3 a 6 quadros numerados**, cada um com uma cena que sozinha já conta a ideia e no máximo duas frases do lado. Termo técnico só aparece depois que o desenho já mostrou a coisa.
-- **Onde a comparação falha**: toda analogia mente em algum ponto, e a página diz onde.
-- **Resumo de bolso**: três linhas que cabem num print.
-
-A página é um arquivo só, com o desenho em SVG feito à mão dentro dela, sem depender de nada externo. Funciona no celular e no modo escuro.
-
-<br clear="right">
+São de 3 a 6 quadros, cada um com uma cena que sozinha já conta a ideia. Toda analogia mente em algum ponto, e a página diz onde. É um arquivo só, com o desenho em SVG feito à mão dentro dele, e funciona no celular e no modo escuro.
 
 ## Estilos
 
-Cada página usa um estilo do começo ao fim. Sem pedido, sai **editorial**. Para trocar, é só dizer: "faz em isométrico", "quero em estilo gibi".
+Cada página usa um estilo do começo ao fim. Sem pedido, sai **editorial**.
 
-![A mesma cena (o relógio do satélite de GPS adianta 38 microssegundos por dia) desenhada em cinco estilos: editorial, infográfico, isométrico, colagem com a foto de Einstein e gibi.](../../docs/quero-que-desenhe/estilos.jpg)
-
-| Estilo | Combina com | Como fica |
-|---|---|---|
-| **Editorial** (padrão) | quase tudo: economia, saúde, tecnologia, trabalho | ilustração de revista, com cor chapada, luz, sombra e gente com proporção de gente |
-| **Infográfico** | assunto com número, comparação ou ordem de grandeza | gráfico desenhado do jeito certo (cascata, barra, escala), cor só onde carrega sentido |
-| **Isométrico** | sistema com várias partes que conversam: cidade, logística, internet | blocos em 30° com faces sombreadas e pessoas miúdas fazendo alguma coisa |
-| **Colagem** | história, cultura, linha do tempo, quando há foto real | foto livre recortada com papel e formas, composição de revista |
-| **Gibi** | tom leve de propósito, público infantil | traço grosso, balão, onomatopeia |
+![A mesma cena, o relógio do satélite de GPS que adianta 38 microssegundos por dia, em cinco estilos: editorial (o padrão), infográfico (número e comparação), isométrico (sistema com várias partes), colagem (história, com foto real) e gibi (tom leve). Para trocar, é só pedir: “faz em isométrico”.](../../docs/quero-que-desenhe/estilos.png)
 
 ## Como ela trabalha
 
-![Quatro etapas: entender o pedido, achar o fio da meada (frase de almoço, de 3 a 6 ideias, uma comparação fiel por ideia e onde ela quebra), montar a página e entregar como artifact, arquivo HTML ou ASCII.](../../docs/quero-que-desenhe/fluxo.png)
-
-1. **Entende o pedido** pela mensagem, pelo anexo ou pela conversa. Só pergunta se o tema for ambíguo de verdade, e aí faz uma pergunta só. Na dúvida sobre o seu nível, assume zero.
-2. **Acha o fio da meada** antes de desenhar: a frase de almoço, as ideias que você precisa em ordem (mais de seis vira aula), uma comparação para cada uma, de preferência do mesmo universo para a história ter continuidade, e onde cada comparação quebra.
-3. **Monta a página** no estilo escolhido e confere o resultado no celular e no modo escuro quando tem como olhar.
-4. **Entrega** do jeito que o ambiente permite:
-   - onde existe artifact (claude.ai, Cowork), cria o artifact e manda o link;
-   - onde dá para gravar arquivo (Claude Code), salva `<tema>-desenhado.html` na pasta de trabalho;
-   - onde só existe texto, faz a versão de bolso em Markdown, com os mesmos quadros desenhados em ASCII.
+![Três etapas: entender o pedido, achar o fio da meada (frase de almoço, de 3 a 6 ideias, uma comparação por ideia e onde cada uma quebra) e montar a página. Você recebe um artifact no claude.ai e no Cowork, um arquivo HTML no Claude Code ou quadros em ASCII onde só existe texto.](../../docs/quero-que-desenhe/fluxo.png)
 
 No chat, depois de entregar, ela não repete a explicação: manda uma linha com o link e a frase de almoço.
 
@@ -104,6 +78,8 @@ Ela fica de fora de respostas curtas, de análise aprofundada, de dúvida de có
 
 ## Estrutura
 
+![O SKILL.md é lido sempre; o repertorio.md, na hora de escolher as comparações; o desenho.md, antes do primeiro desenho.](../../docs/quero-que-desenhe/dentro.png)
+
 ```
 quero-que-desenhe/
 ├── SKILL.md              # princípios, fluxo, estrutura da página, entrega e checklist final
@@ -111,8 +87,6 @@ quero-que-desenhe/
     ├── desenho.md        # estilos, acabamento, pessoas, técnica do SVG, layout, paleta e esqueleto da página
     └── repertorio.md     # cenas brasileiras prontas por tipo de conceito, com onde cada uma quebra
 ```
-
-O `SKILL.md` é lido sempre. `desenho.md` é lido antes do primeiro SVG, e `repertorio.md` serve de ponto de partida para as comparações.
 
 As imagens deste README ficam em [`docs/quero-que-desenhe/`](../../docs/quero-que-desenhe/) e saem dos HTML em `fontes/`, desenhados seguindo a própria skill. Para gerar de novo, com Playwright e Chromium instalados: `node docs/quero-que-desenhe/gerar.js`. A foto de Albert Einstein é de Orren Jack Turner (1947), em domínio público, via Wikimedia Commons.
 
