@@ -1,4 +1,4 @@
-![Na mesa da cozinha, um robozinho sem paciência, com um lápis maior que ele e a mão na cintura, pergunta: “Entendeu, ou quer que eu desenhe?”. O cara do outro lado, de bigode e polo azul, sem graça e de dentes à mostra, responde: “/quero-que-desenhe”](../../docs/quero-que-desenhe/capa.jpg)
+![Na mesa da cozinha, um robozinho sem paciência, com um lápis maior que ele e a mão na cintura, pergunta: “Entendeu, ou quer que eu desenhe?”. O cara do outro lado, de bigode e polo azul, com um sorriso amarelo e uma gota de suor, responde: “/quero-que-desenhe”](../../docs/quero-que-desenhe/capa.jpg)
 
 # quero que desenhe
 
