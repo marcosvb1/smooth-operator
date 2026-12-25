@@ -1,4 +1,4 @@
-![Na mesa da cozinha, um robozinho com um lápis maior que ele pergunta: “Entendeu, ou quer que eu desenhe?”. A mulher, perdida na pilha de papel e com um sorriso sem graça, responde: “/quero-que-desenhe”](../../docs/quero-que-desenhe/capa.jpg)
+![Na mesa da cozinha, um robozinho sem paciência, com um lápis maior que ele e a mão na cintura, pergunta: “Entendeu, ou quer que eu desenhe?”. O cara do outro lado, perdido na pilha de papel, responde: “/quero-que-desenhe”](../../docs/quero-que-desenhe/capa.jpg)
 
 # quero que desenhe
 
