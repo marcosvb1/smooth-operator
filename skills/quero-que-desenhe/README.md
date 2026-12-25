@@ -1,8 +1,10 @@
-![quero que desenhe: você pede uma explicação de qualquer assunto e ela devolve uma página com desenho grande, pouco texto e comparação do dia a dia.](../../docs/quero-que-desenhe/capa.jpg)
+![Entendeu, ou quer que eu desenhe? quero que desenhe é uma skill para o Claude que leva a pergunta ao pé da letra: você pede uma explicação e ela devolve uma página com desenho grande, pouco texto e comparação do dia a dia.](../../docs/quero-que-desenhe/capa.jpg)
 
 # quero que desenhe
 
-"Quer que eu desenhe?" é o que a gente fala quando a explicação não entrou. Esta skill leva a frase ao pé da letra: o Claude trata você como alguém que não sabe nada do assunto e entrega **uma página HTML com desenhos grandes e pouco texto**, com comparações que qualquer brasileiro reconhece na hora: fila do banco, Pix, feira, pelada de domingo, grupo da família no WhatsApp, padaria às 7 da manhã. Serve para qualquer tema: juros, inflação, como funciona a internet, um contrato, um documento técnico que você precisa explicar para a família.
+**Entendeu, ou quer que eu desenhe?**
+
+É o que a gente pergunta quando a explicação não entrou. Esta skill leva a pergunta ao pé da letra: o Claude trata você como alguém que não sabe nada do assunto e entrega **uma página HTML com desenhos grandes e pouco texto**, com comparações que qualquer brasileiro reconhece na hora: fila do banco, Pix, feira, pelada de domingo, grupo da família no WhatsApp, padaria às 7 da manhã. Serve para qualquer tema: juros, inflação, como funciona a internet, um contrato, um documento técnico que você precisa explicar para a família.
 
 > *English summary:* a Claude skill that explains any topic in Brazilian Portuguese as if you knew nothing about it. It builds a self-contained HTML page with big hand-coded SVG illustrations (editorial by default; infographic, isometric, collage or comic on request), at most two sentences per panel, one faithful everyday Brazilian analogy per idea, a panel saying where each analogy breaks, and a pocket summary. Real people appear as freely licensed photos with credit, never drawn. In text-only environments it falls back to ASCII panels.
 
