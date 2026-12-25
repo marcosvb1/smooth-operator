@@ -1,4 +1,4 @@
-![Entendeu, ou quer que eu desenhe? quero que desenhe é uma skill para o Claude que leva a pergunta ao pé da letra: você pede uma explicação e ela devolve uma página com desenho grande, pouco texto e comparação do dia a dia.](../../docs/quero-que-desenhe/capa.jpg)
+![Tirinha em três quadros. 1: um robozinho explica a Selic cheio de jargão e a pessoa fica perdida. 2: o robozinho pergunta “Entendeu, ou quer que eu desenhe?” e a pessoa responde “Desenha.” 3: o robozinho mostra o desenho de uma cédula morando numa casinha com placa de aluga-se, “juros = aluguel”, e a pessoa diz “Ahhh, agora sim!”](../../docs/quero-que-desenhe/capa.jpg)
 
 # quero que desenhe
 
