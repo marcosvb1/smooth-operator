@@ -1,10 +1,8 @@
-![Tirinha em três quadros. 1: um robozinho explica a Selic cheio de jargão e a pessoa fica perdida. 2: o robozinho pergunta “Entendeu, ou quer que eu desenhe?” e a pessoa responde “Desenha.” 3: o robozinho mostra o desenho de uma cédula morando numa casinha com placa de aluga-se, “juros = aluguel”, e a pessoa diz “Ahhh, agora sim!”](../../docs/quero-que-desenhe/capa.jpg)
+![Na mesa da cozinha, um robozinho com um lápis maior que ele pergunta: “Entendeu, ou quer que eu desenhe?”. A mulher, com a cabeça apoiada na mão e uma pilha de papel na frente, responde: “Quero que desenhe.”](../../docs/quero-que-desenhe/capa.jpg)
 
 # quero que desenhe
 
-**Entendeu, ou quer que eu desenhe?**
-
-É o que a gente pergunta quando a explicação não entrou. Esta skill leva a pergunta ao pé da letra: o Claude trata você como alguém que não sabe nada do assunto e entrega **uma página HTML com desenhos grandes e pouco texto**, com comparações que qualquer brasileiro reconhece na hora: fila do banco, Pix, feira, pelada de domingo, grupo da família no WhatsApp, padaria às 7 da manhã. Serve para qualquer tema: juros, inflação, como funciona a internet, um contrato, um documento técnico que você precisa explicar para a família.
+"Entendeu, ou quer que eu desenhe?" é o que a gente pergunta quando a explicação não entrou. Esta skill leva a pergunta ao pé da letra: o Claude trata você como alguém que não sabe nada do assunto e entrega **uma página HTML com desenhos grandes e pouco texto**, com comparações que qualquer brasileiro reconhece na hora: fila do banco, Pix, feira, pelada de domingo, grupo da família no WhatsApp, padaria às 7 da manhã. Serve para qualquer tema: juros, inflação, como funciona a internet, um contrato, um documento técnico que você precisa explicar para a família.
 
 > *English summary:* a Claude skill that explains any topic in Brazilian Portuguese as if you knew nothing about it. It builds a self-contained HTML page with big hand-coded SVG illustrations (editorial by default; infographic, isometric, collage or comic on request), at most two sentences per panel, one faithful everyday Brazilian analogy per idea, a panel saying where each analogy breaks, and a pocket summary. Real people appear as freely licensed photos with credit, never drawn. In text-only environments it falls back to ASCII panels.
 

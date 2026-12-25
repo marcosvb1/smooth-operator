@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 
 const aqui = __dirname;
 const imagens = [
-  { fonte: 'capa.html', saida: 'capa.jpg', largura: 1280, altura: 520, pagina: false },
+  { fonte: 'capa.html', saida: 'capa.jpg', largura: 1280, altura: 600, pagina: false },
   { fonte: 'fluxo.html', saida: 'fluxo.png', largura: 1280, altura: 400, pagina: true },
   { fonte: 'estilos.html', saida: 'estilos.jpg', largura: 1280, altura: 800, pagina: true },
   { fonte: 'exemplo.html', saida: 'exemplo.jpg', largura: 390, altura: 800, pagina: true },
