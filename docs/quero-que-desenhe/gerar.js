@@ -9,6 +9,7 @@ const imagens = [
   { fonte: 'pagina.html', saida: 'pagina.png', largura: 960, altura: 400, pagina: true },
   { fonte: 'estilos.html', saida: 'estilos.png', largura: 960, altura: 400, pagina: true },
   { fonte: 'fluxo.html', saida: 'fluxo.png', largura: 960, altura: 400, pagina: true },
+  { fonte: 'uso.html', saida: 'uso.png', largura: 960, altura: 400, pagina: true },
   { fonte: 'dentro.html', saida: 'dentro.png', largura: 960, altura: 400, pagina: true },
 ];
 

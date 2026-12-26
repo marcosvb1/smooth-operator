@@ -2,9 +2,9 @@
 
 # quero que desenhe
 
-"Entendeu, ou quer que eu desenhe?" é o que a gente pergunta quando a explicação não entrou. Esta skill leva a pergunta ao pé da letra: o Claude trata você como alguém que não sabe nada do assunto e entrega **uma página HTML com desenhos grandes e pouco texto**, com comparações que qualquer brasileiro reconhece na hora: fila do banco, Pix, feira, pelada de domingo, grupo da família no WhatsApp, padaria às 7 da manhã. Serve para qualquer tema: juros, inflação, como funciona a internet, um contrato, um documento técnico que você precisa explicar para a família.
+"Entendeu, ou quer que eu desenhe?" é o que a gente pergunta quando a explicação não entrou. Esta skill leva a pergunta ao pé da letra: o Claude trata você como alguém que não sabe nada do assunto e entrega **uma página HTML com desenhos grandes e pouco texto**, com comparações do dia a dia que qualquer pessoa reconhece na hora: elevador cheio, chuveiro, receita de bolo, trânsito, fila do banco, grupo da família no WhatsApp. Serve para qualquer tema: juros, inflação, como funciona a internet, um contrato, um documento técnico que você precisa explicar para a família.
 
-> *English summary:* a Claude skill that explains any topic in Brazilian Portuguese as if you knew nothing about it. It builds a self-contained HTML page with big hand-coded SVG illustrations (editorial by default; infographic, isometric, collage or comic on request), at most two sentences per panel, one faithful everyday Brazilian analogy per idea, a panel saying where each analogy breaks, and a pocket summary. Real people appear as freely licensed photos with credit, never drawn. In text-only environments it falls back to ASCII panels.
+> *English summary:* a Claude skill that explains any topic in Brazilian Portuguese as if you knew nothing about it. It builds a self-contained HTML page with big hand-coded SVG illustrations (editorial by default; infographic, isometric, collage or comic on request), at most two sentences per panel, one faithful everyday analogy per idea, a panel saying where each analogy breaks, and a pocket summary. Real people appear as freely licensed photos with credit, never drawn. In text-only environments it falls back to ASCII panels.
 
 ## Como fica
 
@@ -30,8 +30,8 @@ No chat, depois de entregar, ela não repete a explicação: manda uma linha com
 - **A comparação tem que ser fiel ao mecanismo.** Antes de usar, ela confere se quem faz o quê, em que ordem e o que acontece quando dá errado é igual nos dois lados. Comparação engraçada e errada é pior que nenhuma.
 - **Correção primeiro.** Simplificar é cortar detalhe, não inventar. Número que ela não tem certeza fica de fora ou vem marcado como aproximado.
 - **Pessoa real aparece em foto livre com crédito** (domínio público ou Creative Commons, de preferência do Wikimedia Commons). Sem foto livre, aparece um cartão com o nome.
-- **Gente inventada é gente comum.** O jeito brasileiro fica no cenário e nos objetos (o toldo da padaria, a comanda, o ímã de geladeira), não em fantasia regional. Quando há mais de uma pessoa, varia tom de pele, cabelo, idade e gênero na mesma página.
-- **Humor de boteco, respeito de almoço de domingo.** Pode gíria leve e meme conhecido; não pode estereótipo de região, gênero, classe ou religião. E o Brasil não é só Rio e São Paulo.
+- **Gente inventada é gente comum.** Quando a cena é brasileira, isso aparece no cenário e nos objetos (o toldo da padaria, a comanda), não em fantasia regional. Quando há mais de uma pessoa, varia tom de pele, cabelo, idade e gênero na mesma página.
+- **Humor de boteco, respeito de almoço de domingo.** Pode gíria leve e meme conhecido; não pode estereótipo de região, gênero, classe ou religião.
 
 ## Instalação
 
@@ -63,14 +63,7 @@ Nos apps que aceitam skills personalizadas (claude.ai, Cowork), compacte a pasta
 
 ## Como usar
 
-Não precisa chamar pelo nome. Ela entra quando você pede uma explicação desenhada ou para leigo, por exemplo:
-
-- "Quero que desenhe como funciona o Pix"
-- "Me explica a Selic como se eu tivesse 5 anos"
-- "Explica desenhando o que é inflação"
-- "Faz uma página desenhada explicando esse contrato" (com o PDF anexado)
-- "Explica pra leigo o que esse relatório quer dizer"
-- "ELI5: o que é uma API"
+![Não precisa chamar pelo nome. Pedidos que acionam a skill: “Quero que desenhe como funciona o Pix”, “Me explica a Selic como se eu tivesse 5 anos”, “Explica desenhando o que é inflação”, “Faz uma página desenhada explicando esse contrato” (com o PDF anexado), “Explica pra leigo o que esse relatório quer dizer” (com o arquivo anexado) e “ELI5: o que é uma API”.](../../docs/quero-que-desenhe/uso.png)
 
 No Claude Code também dá para chamar direto: `/quero-que-desenhe juros compostos`.
 
@@ -82,17 +75,17 @@ Ela fica de fora de respostas curtas, de análise aprofundada, de dúvida de có
 
 ```
 quero-que-desenhe/
-├── SKILL.md              # princípios, fluxo, estrutura da página, entrega e checklist final
+├── SKILL.md              # o núcleo, lido sempre
 └── references/
-    ├── desenho.md        # estilos, acabamento, pessoas, técnica do SVG, layout, paleta e esqueleto da página
-    └── repertorio.md     # cenas brasileiras prontas por tipo de conceito, com onde cada uma quebra
+    ├── desenho.md        # o padrão de ilustração
+    └── repertorio.md     # cenas do dia a dia prontas
 ```
 
 As imagens deste README ficam em [`docs/quero-que-desenhe/`](../../docs/quero-que-desenhe/) e saem dos HTML em `fontes/`, desenhados seguindo a própria skill. Para gerar de novo, com Playwright e Chromium instalados: `node docs/quero-que-desenhe/gerar.js`. A foto de Albert Einstein é de Orren Jack Turner (1947), em domínio público, via Wikimedia Commons.
 
 ## De onde vem
 
-A ideia vem da skill `eli5` ("explain like I'm 5"), um prompt de uma linha: *"Explain like I'm someone who knows nothing about this topic, using a HTML artifact with big pictures and few words."* Aqui ela ganhou sotaque, método (frase de almoço, comparação fiel, onde a comparação falha), repertório brasileiro e um padrão de desenho com cara de ilustração pronta.
+A ideia vem da skill `eli5` ("explain like I'm 5"), um prompt de uma linha: *"Explain like I'm someone who knows nothing about this topic, using a HTML artifact with big pictures and few words."* Aqui ela ganhou método (frase de almoço, comparação fiel, onde a comparação falha), repertório de cenas do dia a dia e um padrão de desenho com cara de ilustração pronta.
 
 ## Limitações
 

@@ -40,7 +40,7 @@ O erro mais comum é desenhar caixinha, seta e bonequinho de palito. Isso explic
 - **Um personagem fixo** que atravessa a página e muda de expressão a cada quadro (feliz, aflito, em dúvida, orgulhoso). Defina o corpo uma vez como `<symbol>` e troque só o rosto e os braços. Veja "Pessoas" abaixo.
 - **Algo acontecendo**: ação e consequência no mesmo quadro (o bolo sola e sai fumaça; o pedido chega e o sino toca).
 - **Recursos de gibi** (só no estilo gibi; nos outros, o equivalente: etiqueta arredondada com cor de destaque, seta fina, brilho): balão de fala, balão de pensamento, onomatopeia num estouro amarelo (PUFF!, PLIM!, TCHUM!), gotinha de suor, linhas de movimento, vapor saindo da xícara.
-- **Objetos com detalhe de verdade**: ímã de abacaxi na geladeira, mancha de café no caderno, comanda de padaria, toalha xadrez. O detalhe brasileiro está no objeto, não só no texto.
+- **Objetos com detalhe de verdade**: ímã de abacaxi na geladeira, mancha de café no caderno, comanda de padaria, toalha xadrez. O detalhe do lugar está no objeto, não só no texto.
 - **Tamanho comunica**: muito dinheiro é uma pilha alta; pouco tempo é um relógio pequeno.
 
 Teste: tape o texto do quadro.
@@ -65,7 +65,7 @@ Quando a explicação passa por alguém que existe ou existiu (Einstein, o presi
 .pele1{fill:#f6d7c3} .pele2{fill:#e8b893} .pele3{fill:#c98e62} .pele4{fill:#8d5a3b} .pele5{fill:#5a3825}
 ```
 
-- **Sem brasileirismo forçado na pessoa**: o personagem é alguém comum, de roupa comum, com nome comum ou sem nome ("a moça do caixa", "o cliente"). Nada de nome folclórico em todo quadro, chapéu de palha, camisa da seleção ou fantasia regional como uniforme. O jeito brasileiro fica no cenário e nos objetos (o toldo da padaria, o ímã de geladeira, a comanda), e na comparação.
+- **Sem brasileirismo forçado na pessoa**: o personagem é alguém comum, de roupa comum, com nome comum ou sem nome ("a moça do caixa", "o cliente"). Nada de nome folclórico em todo quadro, chapéu de palha, camisa da seleção ou fantasia regional como uniforme. Quando a cena for brasileira, o jeito brasileiro fica no cenário e nos objetos (o toldo da padaria, o ímã de geladeira, a comanda), e na comparação.
 - O personagem fixo segue igual do começo ao fim da página; a variedade está em quem contracena com ele.
 - Para reaproveitar o mesmo `<symbol>` com peles diferentes, pinte a pele com `fill="var(--pele)"` dentro do símbolo e defina a cor em cada `<use>` (`<use href="#pessoa" style="--pele:#8d5a3b"/>`). Se o desenho sozinho não conta o que está acontecendo, refaça a cena.
 
@@ -103,7 +103,7 @@ body { background: var(--fundo); color: var(--texto); }
 .painel { background:#fffaf0; border:4px solid #2a1f14; border-radius:16px; box-shadow:7px 7px 0 var(--sombra); overflow:hidden }
 ```
 
-Cores de feira e de bandeirinha: amarelo, verde, azul, vermelho, rosa, sem cara de bandeira nacional.
+Cores vivas: amarelo, verde, azul, vermelho, rosa, sem cara de bandeira nacional.
 
 Nos outros estilos, a ideia é a mesma (o painel tem cores fixas, iguais nos dois temas, e só a página em volta muda), com a paleta do estilo: editorial com um fundo profundo ou areia (`#14213d`, `#f3e3cf`), um destaque quente (`#ef6f52`, `#f2b544`) e azuis intermediários; infográfico em fundo claro (`#f7f5f0`) com tinta `#1c2533` e uma cor por categoria; isométrico em pastéis com faces em dois tons; colagem com papel kraft e cores de recorte. Borda grossa e sombra dura são do gibi; nos outros, borda fina (2 px) ou nenhuma.
 
