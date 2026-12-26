@@ -20,7 +20,7 @@ Cada página usa um estilo do começo ao fim. Sem pedido, sai **editorial**.
 
 ## Como ela trabalha
 
-![Três etapas: entender o pedido, achar o fio da meada (frase de almoço, de 3 a 6 ideias, uma comparação por ideia e onde cada uma quebra) e montar a página. Você recebe um artifact no claude.ai e no Cowork, um arquivo HTML no Claude Code ou quadros em ASCII onde só existe texto.](../../docs/quero-que-desenhe/fluxo.png)
+![Três etapas: entender o pedido, achar o fio da meada (frase de almoço, de 3 a 6 ideias, uma comparação por ideia e onde cada uma quebra) e montar a página. O que você recebe depende de onde está: um artifact onde dá para publicar página (em geral, claude.ai e Cowork), um arquivo HTML onde dá para gravar arquivo (em geral, Claude Code) ou quadros em ASCII onde só existe texto.](../../docs/quero-que-desenhe/fluxo.png)
 
 No chat, depois de entregar, ela não repete a explicação: manda uma linha com o link e a frase de almoço.
 
