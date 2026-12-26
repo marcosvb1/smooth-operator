@@ -36,35 +36,39 @@ Rotas mudam: conector some entre sessões, webhook novo vira default, conta que 
 
 **a) A conta é alcançável por esta rota?** Cada rota enxerga um conjunto de contas. Errar isso não dá erro claro: dá "não encontrei a conta" ou silêncio.
 
-**b) A rota fecha o payload inteiro?** Ferramenta tipada é mais segura (sem double-encoding, erro com subcode legível), mas tem schema chapado. Se o payload precisa de qualquer um destes, a tipada pode não servir e o caminho é a Graph API:
+**b) A rota fecha o payload inteiro?** Ferramenta tipada é mais segura (sem double-encoding, erro com subcode legível). O conector oficial fecha quase tudo: UTM (`url_tags`), formulário (`lead_gen_form_id`), par feed+stories (`placement_customizations`), carrossel com CTA por card (`cards`), post orgânico do Instagram (`source_instagram_media_id`) e parceria. O que ainda o derruba para o Graph:
 
-| Campo | Por que dói perder |
+| Situação | O que fazer |
 |---|---|
-| `url_tags` | sem UTM o ad some do analytics, e `url_tags` é **imutável**: não existe "sobe agora e corrige depois" |
-| `lead_gen_form_id` | instant form exige o objeto `call_to_action.value`, não o CTA chapado |
-| `object_story_spec` / `asset_feed_spec` | creative composto, par feed+stories, carrossel |
-| `source_instagram_media_id` | boost de post ou reel orgânico e partnership ads |
-| CTA por `child_attachment` | carrossel sem isso renderiza sem botão |
+| Criar formulário de lead | não há tool: Graph com token da página (`references/graph-receitas.md` §6) |
+| Descobrir ou conferir o formulário de um anúncio | não há tool que liste formulários, e a leitura do creative omite o ID. Peça o ID ao usuário (Gerenciador) ou leia pelo Graph; sem isso, declare no plano que esse campo **não terá readback** |
+| Formulário fora de imagem única ou vídeo único | `lead_gen_form_id` não vale nos outros formatos: Graph. Par feed+stories vai por `asset_feed_spec` (`references/graph-receitas.md` §6); carrossel leva o formulário no CTA de cada card, em `child_attachments` |
+| Conjunto ou ad que precisa existir publicado e `PAUSED`, em conta no modo rascunho | Graph, com `effective_status` na releitura |
+| `url_tags` ou `lead_gen_form_id` recusado como não habilitado | a Meta libera esses campos por app: na recusa nada é criado, e aí vá pelo Graph. "Invalid Lead Gen id" é outra coisa: campo liberado, ID errado |
+| Lote grande a partir de JSON, com simulação antes | runner (seção 6) |
+
+`url_tags` é **imutável**: sem UTM na criação, o ad some do analytics e não existe "sobe agora e corrige depois".
 
 **c) A rota honra `validate_only`?** Isso varia por rota **e por operação**, sobretudo em rotas próprias (webhooks, proxies): ele pode funcionar na criação e ser ignorado no update, ou ser engolido e o POST criar de verdade. Na dúvida, trate todo POST como mutação real.
 
 **d) A rota diagnostica?** Quando um erro vier genérico ("Invalid parameter", sem subcode), outra rota para a mesma conta costuma devolver o erro real do Graph com `error_subcode` e `error_user_title`. Rodar o mesmo payload pela outra rota é mais barato que adivinhar o campo culpado.
 
-**e) A rota sobe mídia?** Subir imagem (`POST /act_.../adimages`) e criar objeto são capacidades diferentes. Um app sem a permissão responde `(#3) Application does not have the capability`: isso é **determinístico**, não é rate limit, e retry ou `sleep` não resolvem. No conector oficial, `ads_creative_upload_media` com `upload_source: URL` exige URL pública. **Escolha a rota de upload no plano, antes de executar.**
+**e) A rota sobe mídia?** Subir imagem (`POST /act_.../adimages`) e criar objeto são capacidades diferentes. Um app sem a permissão responde `(#3) Application does not have the capability`: isso é **determinístico**, não é rate limit, e retry ou `sleep` não resolvem. No conector oficial, arquivo local sobe por `ads_create_upload_url` → `curl` com os headers devolvidos → `ads_finalize_upload` (vídeo: espere `ready` em `ads_get_ad_videos` antes do creative); `ads_creative_upload_media` com `upload_source: URL` exige URL pública. **Escolha a rota de upload no plano, antes de executar.**
 
 ### As rotas deste plugin
 
 1. **Conector oficial do Meta Ads (preferido).** Se a sessão tiver as tools `ads_*` (por exemplo `ads_get_ad_accounts`, `ads_create_campaign`, `ads_create_ad_set`, `ads_create_ad`, `ads_create_creative`, `ads_creative_upload_media`, `ads_update_entity`, `ads_get_ad_entities`), use-as. Não precisa de token nem de `/ads-ops:setup`. Descubra conta, página e Instagram com `ads_get_ad_accounts`, `ads_get_ad_account_pages` e `ads_get_ig_accounts` e confirme com o usuário qual usar.
    - `ads_activate_entity` e `ads_boost_ig_post` com `confirmed: true` gastam dinheiro: só depois do resumo (conta, budget, público, datas, link) e do OK.
-   - Para duplicar um item só, passe `source_campaign_id`, `source_adset_id` ou `source_ad_id` na tool de criação.
+   - Para duplicar, use `ads_duplicate_entity` (seção 5). `source_campaign_id` e `source_adset_id` nas tools de criação só registram a origem: **não copiam configuração nenhuma**.
+   - Os defaults ligam recursos automáticos. Em `ads_create_creative`, passe `advantage_plus_creative_defaults: "OFF"` salvo se o usuário quiser os aprimoramentos; na criação de conjunto, mande o público Advantage+ explícito, ligado ou desligado conforme o usuário decidir.
    - Se uma chamada falhar, use `ads_get_errors` antes de tentar de novo.
-   - Algumas tools de criação (`ads_create_ad_set`, `ads_create_ad`) criam em modo rascunho, que vira `ACTIVE` ao publicar. Quando o objeto precisa nascer `PAUSED` de verdade, vá pelo Graph e confira `effective_status` na releitura.
+   - Algumas tools de criação (`ads_create_ad_set`, `ads_create_ad`) criam em modo rascunho, que vira `ACTIVE` ao publicar. Rascunho não publicado não veicula, então cumpre a regra do `PAUSED`; **publicar conta como ativar** e pede OK próprio. Quando o objeto precisa existir publicado e pausado, vá pelo Graph e confira `effective_status` na releitura.
 2. **Graph API crua**, por um conector genérico de Graph ou pelo runner, quando a tipada não fecha o payload (tabela acima).
-3. **Runner Python** (seção 6): sem conector na sessão, ou para o que o conector não cobre bem, como copiar a árvore inteira com `/copies` e `deep_copy`, jobs em lote a partir de JSON e numeração automática de ad sets.
+3. **Runner Python** (seção 6): sem conector na sessão, ou para o que o conector não cobre bem, como jobs em lote a partir de JSON e numeração automática de ad sets.
 
 ## 2. Montar o payload
 
-Leia a referência da entidade antes de escrever qualquer chamada: `references/meta-ads-endpoints.md` (endpoints e payloads), `references/adset-objectives-destinations.md` (objetivo × optimization goal × destination × promoted object), `references/bid-strategies.md` (`bid_strategy`, CBO × ABO, subentrega), `references/placement-targeting.md` (posicionamentos), `references/recursos-nativos.md` (teste A/B e outros recursos acima dos objetivos) e `references/graph-receitas.md` (transporte e limites do Graph, anunciante verificado no Brasil, tráfego para o perfil, formulário de lead, teto de frequência). Os templates em `templates/` mostram o shape de cada job.
+Leia a referência da entidade antes de escrever qualquer chamada: `references/meta-ads-endpoints.md` (endpoints e payloads), `references/adset-objectives-destinations.md` (objetivo × optimization goal × destination × promoted object), `references/bid-strategies.md` (`bid_strategy`, CBO × ABO, subentrega), `references/placement-targeting.md` (posicionamentos), `references/recursos-nativos.md` (teste A/B e outros recursos acima dos objetivos), `references/versoes-api.md` (versão da API e defaults que ligam sozinhos) e `references/graph-receitas.md` (transporte e limites do Graph, anunciante verificado no Brasil, tráfego para o perfil, formulário de lead, teto de frequência). Os templates em `templates/` mostram o shape de cada job.
 
 O que mais quebra em silêncio:
 
@@ -74,7 +78,8 @@ O que mais quebra em silêncio:
 - 🔴 `link_data` sem `image_hash` cria ad **sem mídia** e sem erro. O readback confere hash ou vídeo no creative.
 - **Carrossel:** CTA nos dois níveis (raiz e cada card). 4:5 renderiza mal em Stories e Reels.
 - **Vídeo:** `image_url` **ou** `image_hash` no `video_data`, nunca os dois (a leitura devolve ambos, a escrita rejeita).
-- 🔴 **`degrees_of_freedom_spec` se copia de creative vivo, nunca se escreve à mão.** Com DOF montado à mão a API costuma devolver `Invalid parameter` sem nome de campo; com o DOF lido de um creative ativo do mesmo formato na mesma conta (`GET /{creative_id}?fields=degrees_of_freedom_spec`), passa. Reaproveite o objeto inteiro.
+- 🔴 **`degrees_of_freedom_spec` se copia de creative vivo, nunca se escreve à mão.** Com DOF montado à mão a API costuma devolver `Invalid parameter` sem nome de campo; com o DOF lido de um creative ativo do mesmo formato na mesma conta (`GET /{creative_id}?fields=degrees_of_freedom_spec`), passa. Reaproveite o objeto inteiro. Exceção: o opt-out de `product_extensions`, documentado pela Meta, vai sozinho ou somado ao DOF copiado que não o traga (`references/versoes-api.md`).
+- **Defaults que ligam sozinhos (v26 e v27):** produtos do catálogo sob o anúncio, destino Shop e alcance em outros aparelhos nascem ligados quando o campo é omitido e a conta é elegível. Declare a escolha: `references/versoes-api.md`.
 - **CBO × ABO:** em CBO, `bid_strategy` vai só na campanha; em ABO, vai em cada ad set (`references/bid-strategies.md`). O runner só manda `bid_strategy` no ad set se o input tiver o campo.
 - **Unidades:** `daily_budget`, `daily_min_spend_target` e `bid_amount` são na **menor unidade da moeda** da conta (centavos para BRL e USD; moedas sem decimal, como JPY, vão pelo valor de face). O piso de gasto só é validado na ativação e a Meta limita a razão piso/orçamento: confira o piso como % do orçamento da mãe. Piso percentual (`min_budget_spend_percentage`) só grava pela interface.
 - **Boost de post existente:** para saber se a publicação já foi anunciada, compare `source_instagram_media_id`. O ID `effective` ads-only é uma cópia e não prova repostagem.
@@ -108,7 +113,11 @@ O que mais quebra em silêncio:
 
 ## 5. Duplicar
 
-Use o endpoint nativo `/{id}/copies` em vez de recriar à mão: ele preserva pixel, público e creative. Isso vale também para **conjunto novo**: copie um irmão (`deep_copy: false` se ele tiver 3 anúncios ou mais) e edite só o que muda. Conjunto do zero herda os defaults da conta, e a Meta pode recusar `advantage_audience: 0` (subcode 1870197). **Nunca resolva uma recusa ligando o Advantage+ sem perguntar.** `deep_copy: true` clona os filhos, `status_option: "PAUSED"` e `rename_suffix` evitam nome duplicado; ad set muda de campanha por `campaign_id` e ad muda de ad set por `adset_id`. O limite é de 3 ad sets síncronos e 51 assíncronos, então campanha grande vai em lotes.
+Duplique com a cópia nativa em vez de recriar à mão: ela preserva pixel, público e creative. No conector é `ads_duplicate_entity`: campanha e conjunto levam os filhos, `destination_parent_id` muda o pai, e a conta fora do modo rascunho recebe **uma cópia pausada por chamada** (nome exato só em rascunho; fora dele, renomeie com `ads_update_entity`). Em modo rascunho, a cópia fica no rascunho e publicar o grupo pode levar junto outros itens pendentes: confira o `activation_group`. Conjunto copiado para campanha de outro objetivo é convertido.
+
+No Graph e no runner é `/{id}/copies`, com estes parâmetros: `deep_copy: true` clona os filhos, `status_option: "PAUSED"` e `rename_suffix` evitam nome duplicado; ad set muda de campanha por `campaign_id` e ad muda de ad set por `adset_id`. A cópia síncrona só aguenta **menos de 3 objetos filhos**, contando conjuntos e anúncios (51 na assíncrona, que o runner não usa): acima disso, `deep_copy: false` e os filhos depois, um a um.
+
+Em qualquer rota, a cópia serve também para **conjunto novo**: copie um irmão e edite só o que muda. Conjunto do zero herda os defaults da conta, e a Meta pode recusar `advantage_audience: 0` (subcode 1870197). **Nunca resolva uma recusa ligando o Advantage+ sem perguntar.**
 
 ## Leituras de apoio
 
@@ -209,3 +218,7 @@ Em todo input com `items[]`, um campo na raiz vale para todos os itens e o mesmo
 
 - Precisa de Python 3 com `requests` e de rede para `graph.facebook.com`. Sem isso, use o conector oficial.
 - Dynamic Creative complexo pede script dedicado.
+- Só faz os jobs da tabela acima. Criar campanha, pausar, ativar, renomear, mudar orçamento ou público e criar formulário vão pelo conector ou pelo Graph.
+- O job `adsets` exige `daily_budget`, então não serve para conjunto em CBO, e **ignora sem avisar** campos fora do template (`destination_type`, `bid_amount`, `frequency_control_specs`, `regional_regulation_identities`). Precisando deles, outra rota.
+- O CTA é sempre `LEARN_MORE`, menos em `existing_post_ads`.
+- Em `image_ads` e `video_ads`, o runner desliga `product_extensions` (produtos do catálogo sob o anúncio); quem quiser o recurso cria pelo conector. Em `existing_post_ads` ele não manda o opt-out: confira na releitura.

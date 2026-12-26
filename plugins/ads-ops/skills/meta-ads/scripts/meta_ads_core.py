@@ -17,11 +17,20 @@ import requests
 
 
 CONFIG_ENV = "ADS_OPS_CONFIG"
-DEFAULT_API_VERSION = "v25.0"
+DEFAULT_API_VERSION = "v27.0"
 TIMEOUT_SECONDS = 30
 MAX_RETRIES = 3  # só GET repete
 PACING_SECONDS = 0.3  # pausa depois de cada chamada bem-sucedida
 CONFIG_FILENAME = "ads-ops.local.json"
+# Desde a v27, omitir product_extensions deixa a Meta pôr produtos do catálogo sob o
+# anúncio. Só imagem única e vídeo único são elegíveis (references/versoes-api.md).
+NO_PRODUCT_EXTENSIONS = json.dumps(
+    {
+        "creative_features_spec": {
+            "product_extensions": {"enroll_status": "OPT_OUT", "action_metadata": {"type": "MANUAL"}}
+        }
+    }
+)
 
 
 class MetaAdsError(RuntimeError):
@@ -354,7 +363,9 @@ class MetaAdsClient:
             "image_url": thumbnail_url,
             "call_to_action": {"type": "LEARN_MORE", "value": {"link": link}},
         }
-        return self._create_creative(name, url_tags, {"video_data": video_data})
+        return self._create_creative(
+            name, url_tags, {"video_data": video_data}, degrees_of_freedom_spec=NO_PRODUCT_EXTENSIONS
+        )
 
     def create_creative_image_link_data(
         self,
@@ -370,7 +381,9 @@ class MetaAdsClient:
             "image_hash": image_hash,
             "call_to_action": {"type": "LEARN_MORE", "value": {"link": link}},
         }
-        return self._create_creative(name, url_tags, {"link_data": link_data})
+        return self._create_creative(
+            name, url_tags, {"link_data": link_data}, degrees_of_freedom_spec=NO_PRODUCT_EXTENSIONS
+        )
 
     def create_creative_asset_feed(
         self,
@@ -466,7 +479,7 @@ class MetaAdsClient:
         and creatives wired). level is a COPY_LEVELS key; options may carry
         rename_strategy/prefix/suffix, status_option, the parent id and, for levels with
         children, deep_copy, start_time and end_time. Missing ones use COPY_DEFAULTS.
-        Limits: deep copy of a campaign clones at most 3 adsets synchronously, 51 async.
+        Limits: a synchronous deep copy takes fewer than 3 child objects (51 if async, not used here).
         Returns the report row: the copied id and, for levels with children, ad_object_ids.
         """
         spec = COPY_LEVELS[level]

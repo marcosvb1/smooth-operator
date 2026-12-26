@@ -3,8 +3,10 @@
 ## URLs Base
 
 ```
-https://graph.facebook.com/v25.0/
+https://graph.facebook.com/v27.0/
 ```
+
+Prazos e mudanças por versão: `versoes-api.md`.
 
 ---
 
@@ -144,6 +146,8 @@ FormData:
 ---
 
 ## Creative
+
+Os exemplos abaixo mostram o mínimo. Em imagem e vídeo, some o opt-out de `product_extensions` (`versoes-api.md`), salvo se o usuário quiser produtos do catálogo sob o anúncio.
 
 ### Criar creative (vídeo)
 ```

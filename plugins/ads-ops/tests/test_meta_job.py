@@ -148,6 +148,13 @@ def main():
     check(spec["page_id"] == "9" and spec["instagram_user_id"] == "77" and "video_data" in spec,
           "video_ads: story spec carries page, IG account and video")
 
+    for name in ("video_ads", "image_ads"):
+        _, report, _ = run(name, execute=False)
+        specs = [c["params"].get("degrees_of_freedom_spec") for c in report["planned_calls"]
+                 if c["path"] == "act_123/adcreatives"]
+        check(specs and all(s and json.loads(s)["creative_features_spec"]["product_extensions"]["enroll_status"]
+                            == "OPT_OUT" for s in specs), f"{name}: creative opts out of product_extensions: {specs}")
+
     for f in failures:
         print("FAILED:", f)
     print("meta job tests passed" if not failures else f"{len(failures)} failure(s)")
