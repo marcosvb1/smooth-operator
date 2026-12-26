@@ -1,6 +1,6 @@
 {
   "name": "ads-ops",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Paid media operations in Meta Ads and TikTok Ads: create, duplicate, update and audit campaigns with dry-run and paused creation, for any configured account.",
   "author": {
     "name": "marcosvb1"

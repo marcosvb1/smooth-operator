@@ -82,7 +82,9 @@ Configurar uma combinação incompatível resulta em erros de validação imedia
 
 ### C. Alcance (qualquer público)
 1. **Campanha:** `objective: "OUTCOME_AWARENESS"` (Reach & Frequency, a compra reservada, é outro tipo de compra).
-2. **AdSet:** `optimization_goal: "REACH"` ou `"IMPRESSIONS"`, `destination_type` indefinido, sem `promoted_object`.
+2. **AdSet:** `optimization_goal: "REACH"` ou `"IMPRESSIONS"`, `destination_type` indefinido e `promoted_object: {"page_id": "<PAGE_ID>"}`.
+   - Mande a página já na criação. Assim o conjunto fica igual ao que o Gerenciador cria, e o campo "Página do Facebook" aparece preenchido. A API aceita o conjunto sem ela, mas não deixa incluir depois: a edição volta o erro `1885090` ("promoted_object can't be changed"). Esquecida a página, só dá para recriar o conjunto.
+   - No histórico de 12 meses de 4 contas (dez/2025 a dez/2026), os conjuntos de Alcance com e sem página entregaram na mesma faixa de CPM quando o público e a época eram parecidos. A página não mostrou efeito na entrega; o motivo de mandar é a consistência com o Gerenciador.
 3. **Teto de frequência** (`frequency_control_specs`) é configuração do conjunto de Alcance e se decide **antes de ligar**, porque depois que o conjunto entrega ele não aceita edição (`graph-receitas.md` §5). Formato: `[{"event": "IMPRESSIONS", "interval_days": 7, "max_frequency": 2, "type": "CAP"}]`.
    - Antes de culpar o teto por subentrega, compare a frequência real com ele.
 4. **Pixel:** conjunto de Alcance não otimiza para o pixel, então cada anúncio leva `tracking_specs` explícito (SKILL.md, seção 2).
