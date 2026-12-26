@@ -1,0 +1,23 @@
+/* Base comum dos blocos do README: painel creme de 960 px, etiqueta, título e cartões. */
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent}
+body{color:#14213d;font:16px/1.5 Inter,system-ui,sans-serif}
+main{width:960px;background:#fbf3e4;border-radius:24px;padding:48px}
+.olho{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#d4502f;margin:0 0 8px}
+h1{font:800 34px/1.15 "Inter Display",Inter,sans-serif;letter-spacing:-.015em;margin:0 0 8px}
+.sub{font-size:18px;color:#3a4660;margin:0 0 30px}
+h2{font:800 19px/1.25 "Inter Display",Inter,sans-serif;margin:0 0 6px}
+p{margin:0}
+.grade{display:grid;gap:20px}
+.c2{grid-template-columns:repeat(2,1fr)}.c3{grid-template-columns:repeat(3,1fr)}
+.cartao{background:#fff;border:1.5px solid #eadbc0;border-radius:16px;padding:22px;color:#3a4660;overflow:hidden}
+.cartao h2{color:#14213d}
+.amarelo{background:#fde9b0;border-color:#f3d684}
+.escuro{background:#14213d;border-color:#14213d;color:#d5dbe8}.escuro h2{color:#fff}
+.rotulo{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8a6a2c;margin-bottom:8px}
+.escuro .rotulo{color:#f2b544}
+.n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ef6f52;color:#fff;font-weight:800;font-size:16px;margin-right:10px;flex:none}
+.tit{display:flex;align-items:center;margin-bottom:8px}.tit h2{margin:0}
+.cena{margin:-22px -22px 16px}.cena svg{display:block;width:100%;height:auto}
+ul{margin:0;padding-left:18px}li{margin:.3em 0}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
