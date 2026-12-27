@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animated numbers: 24 effects</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f6f5f1; --ink: #1c1b19; --mute: #6d6a63; --line: #dcd9d1; --accent: #c2410c; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #161513; --ink: #f1efe9; --mute: #a19d94; --line: #35322d; --accent: #fb923c; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px clamp(16px, 4vw, 56px) 64px; background: var(--bg); color: var(--ink); font: 16px/1.5 ui-sans-serif, system-ui, sans-serif; }
+  h1 { font-size: 1.6rem; margin: 0; letter-spacing: -.02em; }
+  header p { margin: 4px 0 16px; color: var(--mute); max-width: 62ch; }
+  form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; padding: 12px 0 20px; position: sticky; top: 0; background: var(--bg); z-index: 2; border-bottom: 1px solid var(--line); }
+  label { display: grid; font-size: .8rem; color: var(--mute); }
+  input, select, button { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; }
+  input { width: 8.5em; }
+  button { cursor: pointer; background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  h2 { font-size: 1rem; margin: 32px 0 0; }
+  h2 span { font-weight: 400; color: var(--mute); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); column-gap: 32px; }
+  .fx { all: unset; box-sizing: border-box; display: block; cursor: pointer; padding: 14px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+  .fx:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .num { font-size: 2.5rem; font-weight: 650; line-height: 1.25; letter-spacing: -.02em; height: 3.4em; display: flex; align-items: center; white-space: nowrap; }
+  .name { font: .85rem ui-monospace, monospace; }
+  .use { display: block; font-size: .85rem; color: var(--mute); }
+</style>
+<header>
+  <h1>Animated numbers</h1>
+  <p>24 effects from <code>number-effects.js</code>. Click one to replay it, or change the values and play them all. Every effect ends on the exact value.</p>
+</header>
+<form id="controls">
+  <label>From <input id="from" type="number" step="any" value="984"></label>
+  <label>To <input id="to" type="number" step="any" value="1284"></label>
+  <label>Format <select id="format"><option value="plain">1,284</option><option value="usd">$1,284.00</option><option value="brl">R$ 1.284,00</option></select></label>
+  <label>Speed <select id="speed"><option value="1">1x</option><option value="4">Slow, 1/4</option></select></label>
+  <button>Play all</button>
+</form>
+<main id="main"></main>
+<script src="number-effects.js"></script>
+<script>
+  const GROUPS = {
+    count: ['Count', 'passes through the values in between'],
+    roll: ['Roll', 'digits travel on a wheel'],
+    swap: ['Swap', 'old number out, new number in'],
+    text: ['Text', 'the number behaves like type'],
+    signal: ['Signal', 'the number lands at once and the change is marked'],
+    graphic: ['Graphic', 'number and shape on one clock'],
+  };
+  const USE = {
+    count: 'Totals and hero stats', steps: 'Scores, retro or mechanical look', overshoot: 'Playful wins, never money',
+    roll: 'KPI that just updated', slot: 'Reveal of a result', odometer: 'Distance, usage, running totals',
+    ticker: 'Live values, prices, carts', fade: 'Quiet default, dense UI', slide: 'Steppers, page or date change',
+    blur: 'Soft premium look', pop: 'Badges and small counts', wipe: 'Titles and video captions',
+    cube: 'One big number, video', flap: 'Countdowns, departures', scramble: 'Tech look, codes',
+    typewriter: 'Terminal, video captions', cascade: 'First appearance of a stat', wave: 'Celebration, milestone',
+    flash: 'Tables and live dashboards', delta: 'Points earned, cart change', ring: 'Share of a goal',
+    bar: 'Progress and quotas', spark: 'A total with its history', fill: 'Poster-size percentage',
+  };
+  const $ = (id) => document.getElementById(id);
+  const FORMATS = {
+    plain: {}, usd: { locale: 'en-US', decimals: 2, intl: { style: 'currency', currency: 'USD' } },
+    brl: { locale: 'pt-BR', decimals: 2, intl: { style: 'currency', currency: 'BRL' } },
+  };
+  function run(name, el) {
+    let from = +$('from').value, to = +$('to').value;
+    const fx = NumberFX.effects[name];
+    const o = Object.assign({}, FORMATS[$('format').value], { duration: fx.ms * +$('speed').value });
+    if (fx.group === 'graphic') {
+      o.max = Math.max(from, to) * 1.25 || 1;
+      from = 0;
+      if (name === 'spark') { const s = +$('from').value; o.data = [s, s + (to - s) * .3, s + (to - s) * .1, s + (to - s) * .55, s + (to - s) * .4, to]; }
+      if (name === 'ring') el.style.fontSize = '1.5rem';
+    }
+    return NumberFX.play(el, name, from, to, o);
+  }
+  const cards = [];
+  for (const [key, [title, note]] of Object.entries(GROUPS)) {
+    const sec = document.createElement('section');
+    sec.innerHTML = `<h2>${title} <span>${note}</span></h2><div class="grid"></div>`;
+    for (const [name, fx] of Object.entries(NumberFX.effects)) {
+      if (fx.group !== key) continue;
+      const b = document.createElement('button');
+      b.className = 'fx'; b.type = 'button';
+      b.innerHTML = `<span class="num"><span data-fx="${name}"></span></span><span class="name">${name}</span><span class="use">${USE[name]}</span>`;
+      const el = b.querySelector('[data-fx]');
+      b.onclick = () => run(name, el);
+      cards.push([name, el]);
+      sec.lastElementChild.append(b);
+    }
+    $('main').append(sec);
+  }
+  const all = () => cards.forEach(([n, el]) => run(n, el));
+  $('controls').onsubmit = (e) => { e.preventDefault(); all(); };
+  all();
+</script>
+</html>

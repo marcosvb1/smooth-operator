@@ -66,12 +66,14 @@ The skill ships with a [trigger eval](plugins/smooth-operator/evals/README.md): 
 | [`kommo`](plugins/kommo/README.md) | plugin | Kommo CRM operations with approval gates, funnel reports, pipeline redesign, validated Salesbots and widgets. |
 | [`smooth-strategist`](plugins/smooth-strategist/README.md) | plugin | Structured problem solving for any domain in one skill with five stages: frame, analyze, narrate, decide, plan. |
 | [`quero-que-desenhe`](skills/quero-que-desenhe/README.md) | skill | In Brazilian Portuguese: explains any topic "like I'm 5" as an illustrated HTML page (editorial by default; infographic, isometric, collage or comic) with big drawings, few words and everyday comparisons. |
+| [`animated-numbers`](skills/animated-numbers/README.md) | skill | Picks and builds the right animation for a number (count-up, odometer, split-flap, ticker and more) for dashboards, landing pages and videos: 24 dependency-free effects and a tested guide to the open source libraries. |
 
 ```bash
 /plugin install ads-ops@smooth-operator
 /plugin install kommo@smooth-operator
 /plugin install smooth-strategist@smooth-operator
 /plugin install quero-que-desenhe@smooth-operator
+/plugin install animated-numbers@smooth-operator
 ```
 
 Per project: `claude plugin install <plugin>@smooth-operator --scope project`.
