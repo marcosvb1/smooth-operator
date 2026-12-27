@@ -21,6 +21,8 @@ DEFAULT_API_VERSION = "v27.0"
 TIMEOUT_SECONDS = 30
 MAX_RETRIES = 3  # só GET repete
 PACING_SECONDS = 0.3  # pausa depois de cada chamada bem-sucedida
+VIDEO_READY_TIMEOUT_SECONDS = 600
+VIDEO_POLL_SECONDS = 10
 CONFIG_FILENAME = "ads-ops.local.json"
 # Desde a v27, omitir product_extensions deixa a Meta pôr produtos do catálogo sob o
 # anúncio. Só imagem única e vídeo único são elegíveis (references/versoes-api.md).
@@ -289,13 +291,33 @@ class MetaAdsClient:
             folder.rmdir()
 
     def upload_video_from_url(self, video_url: str, title: str) -> str:
+        """Meta fetches the file itself, so the URL must be public and direct. Waits until
+        the video is ready: a creative made from a video still processing is refused."""
         data = self._write(
-            f"{self.context.ad_account}/advideos", {"source": video_url, "title": title}
+            f"{self.context.ad_account}/advideos", {"file_url": video_url, "title": title}
         )
-        return str(data["id"])
+        video_id = str(data["id"])
+        if not self.dry_run:
+            self.wait_for_video(video_id)
+        return video_id
+
+    def wait_for_video(self, video_id: str) -> None:
+        deadline = time.monotonic() + VIDEO_READY_TIMEOUT_SECONDS
+        while True:
+            status = self._read(video_id, {"fields": "status"}).get("status", {}).get("video_status")
+            if status == "ready":
+                return
+            if status in {"error", "upload_failed", "expired"}:
+                raise MetaAdsError(f"Video {video_id} failed to process: {status}")
+            if time.monotonic() >= deadline:
+                raise MetaAdsError(
+                    f"Video {video_id} was uploaded but is still {status}. "
+                    f"Do not upload it again: rerun with video_id {video_id} instead of video_url."
+                )
+            time.sleep(VIDEO_POLL_SECONDS)
 
     def get_video_thumbnail(self, video_id: str) -> str:
-        if self.dry_run:
+        if video_id.startswith("dry_"):  # upload simulado: ainda não há vídeo para ler
             return f"https://example.com/{video_id}.jpg"
 
         thumb = self._read(video_id, {"fields": "picture"}).get("picture")

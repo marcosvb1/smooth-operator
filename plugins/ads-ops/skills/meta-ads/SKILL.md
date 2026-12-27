@@ -218,6 +218,7 @@ Em todo input com `items[]`, um campo na raiz vale para todos os itens e o mesmo
 
 - Precisa de Python 3 com `requests` e de rede para `graph.facebook.com`. Sem isso, use o conector oficial.
 - Dynamic Creative complexo pede script dedicado.
+- `video_url` precisa ser link público e direto do arquivo (Drive e Dropbox não servem): a Meta baixa sozinha, e o runner espera até 10 minutos o vídeo ficar pronto. Se o tempo esgotar, o vídeo já subiu: repita com o `video_id` do erro. Arquivo local não entra pelo runner; use o conector (1e).
 - Só faz os jobs da tabela acima. Criar campanha, pausar, ativar, renomear, mudar orçamento ou público e criar formulário vão pelo conector ou pelo Graph.
 - O job `adsets` exige `daily_budget`, então não serve para conjunto em CBO, e **ignora sem avisar** campos fora do template (`destination_type`, `bid_amount`, `frequency_control_specs`, `regional_regulation_identities`). Precisando deles, outra rota.
 - O CTA é sempre `LEARN_MORE`, menos em `existing_post_ads`.

@@ -96,11 +96,14 @@ POST /{adset_id}
 ## Video Upload
 
 ### Upload de vídeo
+
+URL pública vai em `file_url`; `source` é só para o arquivo em multipart. Antes do creative, leia `GET /{video_id}?fields=status` até `video_status` ser `ready`.
+
 ```
 POST /act_{ad_account_id}/advideos
 
 {
-  "source": "https://url-do-video.mp4",
+  "file_url": "https://url-do-video.mp4",
   "title": "Nome do vídeo",
   "access_token": TOKEN
 }
