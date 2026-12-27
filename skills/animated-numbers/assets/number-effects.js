@@ -438,6 +438,8 @@
   }
 
   const running = new WeakMap();
+  // The browser clock, for pages only. In a frame-by-frame render it would freeze or skip, so play() refuses.
+  const nextFrame = (f) => root['requestAnimationFrame'](f);
   const reduced = () => root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Puts the moving copy and the readable copy in place, on the first frame unless motion is reduced.
@@ -465,6 +467,7 @@
 
   // Plays once. Returns a promise: true when it landed, false when a newer play() replaced it.
   function play(el, name, from, to, opts) {
+    if (root.__hyperframes || root.__hf) throw new Error('play() uses the browser clock. In HyperFrames use create() and draw(p) in an hf-seek listener.');
     const { draw, land, still, ms } = mount(el, name, from, to, opts);
     if (still) return Promise.resolve(true);
     return new Promise((resolve) => {
@@ -474,9 +477,9 @@
         const p = ms > 0 ? (t - start) / ms : 1;
         if (p >= 1) { land(); resolve(true); return; }
         draw(p);
-        raf = requestAnimationFrame(frame);
+        raf = nextFrame(frame);
       };
-      raf = requestAnimationFrame(frame);
+      raf = nextFrame(frame);
       running.set(el, { stop: () => { cancelAnimationFrame(raf); resolve(false); } });
     });
   }

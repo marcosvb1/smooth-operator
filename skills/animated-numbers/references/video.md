@@ -11,46 +11,53 @@ draw((frame - startFrame) / lengthInFrames); // values below 0 and above 1 are c
 
 Before the first `draw`: put the element in the page, set its final font size, and wait for `document.fonts.ready`, because widths are measured then.
 
-## Remotion
+## HyperFrames
 
-```jsx
-import { useLayoutEffect, useRef } from 'react';
-import { useCurrentFrame } from 'remotion';
-import NumberFX from './number-effects.mjs';
+[HyperFrames](https://github.com/heygen-com/hyperframes) (Apache-2.0) renders an HTML page to MP4 and is the renderer this skill uses. Tested with version 0.10.79: `check` passes and the MP4 comes out with every number on its exact value.
 
-export function FrameNumber({ from, to, effect = 'odometer', start = 0, length = 45, ...opts }) {
-  const frame = useCurrentFrame();
-  const ref = useRef(null);
-  const draw = useRef(null);
-  useLayoutEffect(() => {
-    draw.current ??= NumberFX.create(ref.current, effect, from, to, { locale: 'en-US', ...opts });
-    draw.current((frame - start) / length);
-  }, [frame]);
-  return <span ref={ref} />;
-}
+Start from the template, a vertical 1080 x 1920 video with four numbers (`odometer`, `slot`, `flap`, `ring`):
+
+```bash
+mkdir my-video
+cp <this skill>/assets/hyperframes/index.html <this skill>/assets/number-effects.js my-video/
+npx hyperframes check my-video
+npx hyperframes render my-video --output numbers.mp4
 ```
 
-`from`, `to`, `effect` and the options are read once; to change them, give the component a new `key`. Load the font with `@remotion/google-fonts` or `delayRender` so it is ready on the first frame. Remotion is free for individuals and small companies, and larger ones need a paid license: check remotion.dev/license.
+Edit the `NUMBERS` list (element, effect, from, to, `start` and `length` in seconds of the whole video), the labels, and each clip's `data-start` and `data-duration`. Its sample values are placeholders: replace all of them.
 
-## Any other renderer
+To add numbers to an existing composition, these are the parts that matter:
 
-For HyperFrames, a GSAP timeline, or Playwright screenshots joined by ffmpeg, call `draw(p)` from whatever sets the time:
-
-```js
-const clock = { p: 0 };
-draw(0); // the first frame, shown until the tween starts
-timeline.to(clock, { p: 1, duration: 1.5, ease: 'none', onUpdate: () => draw(clock.p) }, 2); // starts at 2 s
+```html
+<div id="total" class="clip" data-start="2" data-duration="4" data-track-index="1"
+     data-layout-allow-overflow data-layout-allow-overlap></div>
+<script src="number-effects.js"></script>
+<script>
+  let draw = null, now = 0;
+  const renderAt = (t) => { now = t; if (draw) draw((t - 2.2) / 1.6); }; // starts at 2.2 s, moves for 1.6 s
+  window.addEventListener('hf-seek', (e) => renderAt(e.detail.time));
+  const ready = document.fonts.ready.then(() => {
+    draw = NumberFX.create(document.getElementById('total'), 'odometer', 0, 48250, { locale: 'en-US' });
+    renderAt(now);
+  });
+  window.__hf = window.__hf || {};
+  (window.__hf.buildReady = window.__hf.buildReady || {})['total'] = ready; // the render waits for the font
+</script>
 ```
 
-Keep that outer ease linear; the effect already has its own.
+- `create` only. `play` and `playOnView` use the browser clock and throw an error inside HyperFrames.
+- If the composition has no GSAP timeline, put `data-no-timeline` and `data-duration` on the root, as the template does. If it has one, leave the timeline as it is; `hf-seek` works beside it.
+- `e.detail.time` is the time of the whole video, also for a clip that starts later.
+- The two `data-layout` marks tell `check` that digits overlap and leave their window on purpose. `check` may also warn `line_unread` on a rolling number, because it reads the hidden digits as words; judge the reading time by the final number instead.
+- With the HyperFrames skills installed, follow them for story, sound and rendering, and use this file only for the number.
 
 ## Directing the number
 
 These are starting points, not laws.
 
-- **Read time wins.** Move for 1 to 2 seconds, then hold the final number for at least 1 second, longer if there is a label to read.
+- **Read time wins.** Move for 1.2 to 1.6 seconds, then hold the final number for at least 1 second, longer if there is a label to read.
 - **Say it when it lands.** Put the landing on the beat or on the word in the narration, not the start.
 - **Big and alone.** In a vertical video the number takes most of the width, with one short label. Two moving numbers at once compete.
-- **Fast wheels flicker.** At 30 fps the last digit of a long `odometer` blurs into noise. Animate a rounded number (0 to 48 with `format: (n) => Math.round(n) + 'K'`, using `count` or `ticker`), use `slot`, or count in larger `steps`.
+- **Fast wheels flicker.** At 30 frames per second the last digit of a long `odometer` blurs into noise. Animate a rounded number (0 to 48 with `format: (n) => Math.round(n) + 'K'`, using `count` or `ticker`), use `slot`, or count in larger `steps`.
 - **Start from something true.** Go from last year's number to this year's when the change is the story. Starting at 0 says only "big".
 - **Still frame test.** The final frame must work as a thumbnail, with the unit and the source.

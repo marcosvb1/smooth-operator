@@ -21,7 +21,8 @@ Then ask: "animate this KPI when it updates", "count up the hero stats on scroll
 | `assets/gallery.html` | All effects side by side, with your own values and formats. Open it in a browser |
 | `references/effects.md` | What each effect communicates, when to use and avoid it, options, React |
 | `references/libraries.md` | NumberFlow, Torph, CountUp.js, Motion and others: size, license, reduced motion, known problems |
-| `references/video.md` | Remotion and other renderers, and how to direct a number on screen |
+| `assets/hyperframes/` | Vertical video template for HyperFrames, with four numbers ready to edit |
+| `references/video.md` | Numbers in a HyperFrames video, and how to direct a number on screen |
 
 ## Test
 

@@ -34,7 +34,7 @@ Use what the project already has before adding anything: check `package.json` fo
 | Only a count-up on a page | `count` from `number-effects.js`, or **CountUp.js** |
 | Numbers mixed with words that also change | **Torph** |
 | Plain HTML, an artifact, or an effect no library has | `assets/number-effects.js` |
-| Video rendered frame by frame | `assets/number-effects.js` through `create()`: see [references/video.md](references/video.md) |
+| Video | **HyperFrames** with `assets/number-effects.js`: start from `assets/hyperframes/`, see [references/video.md](references/video.md) |
 
 Versions, sizes, licenses and known problems for 11 libraries, with snippets for the main ones, are in [references/libraries.md](references/libraries.md). Read it before installing or recommending one.
 

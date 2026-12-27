@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Animated numbers, HyperFrames template</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #12100e; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: Inter, sans-serif; color: #f6f1e7; }
+  #ground { position: absolute; inset: 0; background: #12100e; }
+  .num { position: absolute; left: 0; top: 500px; width: 1080px; text-align: center; font-size: 205px; font-weight: 900; line-height: 1.15; letter-spacing: -0.03em; white-space: nowrap; }
+  .label { position: absolute; left: 180px; top: 790px; width: 720px; text-align: center; font-size: 56px; color: #ffb38a; }
+  #n4 { top: 240px; }
+  #l4 { top: 920px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="12" data-width="1080" data-height="1920" data-no-timeline>
+  <div id="ground"></div>
+  <!-- The data-layout marks are for `hyperframes check`: digits overlap and leave their window on purpose. -->
+  <!-- Sample values. Replace each number, label and effect with the real ones. -->
+  <div id="n1" class="num clip" data-layout-allow-overflow data-layout-allow-overlap data-start="0" data-duration="3" data-track-index="1"></div>
+  <p id="l1" class="label clip" data-start="0" data-duration="3" data-track-index="2">kilometres this year</p>
+  <div id="n2" class="num clip" data-layout-allow-overflow data-layout-allow-overlap data-start="3" data-duration="3" data-track-index="1"></div>
+  <p id="l2" class="label clip" data-start="3" data-duration="3" data-track-index="2">winning ticket</p>
+  <div id="n3" class="num clip" data-layout-allow-overflow data-layout-allow-overlap data-start="6" data-duration="3" data-track-index="1"></div>
+  <p id="l3" class="label clip" data-start="6" data-duration="3" data-track-index="2">price after the update</p>
+  <div id="n4" class="num clip" data-layout-allow-overflow data-layout-allow-overlap data-start="9" data-duration="3" data-track-index="1"></div>
+  <p id="l4" class="label clip" data-start="9" data-duration="3" data-track-index="2">of the goal reached</p>
+</div>
+<script src="number-effects.js"></script>
+<script>
+  // start: when the number begins to move, in seconds of the whole video. length: how long it moves.
+  const NUMBERS = [
+    { at: '#n1', effect: 'odometer', from: 0, to: 48250, start: 0.2, length: 1.6 },
+    { at: '#n2', effect: 'slot', from: 0, to: 7319, start: 3.2, length: 1.7, opts: { intl: { useGrouping: false } } },
+    { at: '#n3', effect: 'flap', from: 129.9, to: 89.5, start: 6.4, length: 1.1, opts: { decimals: 2, intl: { style: 'currency', currency: 'USD' } } },
+    { at: '#n4', effect: 'ring', from: 0, to: 0.72, start: 9.2, length: 1.4, opts: { max: 1, decimals: 0, intl: { style: 'percent' } } },
+  ];
+  let draws = [];
+  let now = 0;
+  const renderAt = (t) => {
+    now = t;
+    for (const n of draws) n.draw((t - n.start) / n.length);
+  };
+  // HyperFrames asks for each frame here; there is no clock of our own.
+  window.addEventListener('hf-seek', (e) => renderAt(e.detail.time));
+  // Digits are measured on the first draw, so the font has to be in place first.
+  const ready = document.fonts.ready.then(() => {
+    draws = NUMBERS.map((n) => ({ ...n, draw: NumberFX.create(document.querySelector(n.at), n.effect, n.from, n.to, { locale: 'en-US', ...n.opts }) }));
+    renderAt(now);
+  });
+  window.__hf = window.__hf || {};
+  (window.__hf.buildReady = window.__hf.buildReady || {})['numbers'] = ready;
+</script>
+</body>
+</html>
