@@ -168,6 +168,17 @@ def adset_number(name: Any) -> int:
     return int(match.group(1)) if match else 0
 
 
+def direct_download_url(url: str) -> str:
+    """Turns a Google Drive share link into its download link: the share link answers an
+    HTML page, which Meta refuses as a corrupt video. Any other URL is returned as is."""
+    match = re.match(
+        r"https://(?:drive|docs)\.google\.com/(?:file/d/|(?:open|uc)\?(?:[^#]*&)?id=)([\w-]+)", url
+    )
+    if not match:
+        return url
+    return f"https://drive.usercontent.google.com/download?id={match[1]}&export=download&confirm=t"
+
+
 class MetaAdsClient:
     def __init__(self, context: ProfileContext, dry_run: bool = True) -> None:
         self.context = context
@@ -294,7 +305,7 @@ class MetaAdsClient:
         """Meta fetches the file itself, so the URL must be public and direct. Waits until
         the video is ready: a creative made from a video still processing is refused."""
         data = self._write(
-            f"{self.context.ad_account}/advideos", {"file_url": video_url, "title": title}
+            f"{self.context.ad_account}/advideos", {"file_url": direct_download_url(video_url), "title": title}
         )
         video_id = str(data["id"])
         if not self.dry_run:

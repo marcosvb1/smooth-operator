@@ -145,6 +145,11 @@ def main():
     check(all(c["instagram_user_id"] == "77" and c["object_id"] == "9" for c in creatives),
           "existing_post_ads: creative uses the IG account and the page")
 
+    drive = "https://drive.usercontent.google.com/download?id=abc-1_D&export=download&confirm=t"
+    for url in ("https://drive.google.com/file/d/abc-1_D/view?usp=sharing", "https://drive.google.com/open?id=abc-1_D",
+                "https://drive.google.com/uc?export=download&id=abc-1_D", drive):
+        check(meta_ads_core.direct_download_url(url) == drive, f"Drive link becomes a download link: {url}")
+
     VIDEO_STATUS[:] = ["processing", "ready"]
     rc, report, sent = run("video_ads", execute=True)
     uploads = [data for method, path, data in sent if path == "act_123/advideos"]

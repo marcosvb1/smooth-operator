@@ -53,7 +53,7 @@ Rotas mudam: conector some entre sessões, webhook novo vira default, conta que 
 
 **d) A rota diagnostica?** Quando um erro vier genérico ("Invalid parameter", sem subcode), outra rota para a mesma conta costuma devolver o erro real do Graph com `error_subcode` e `error_user_title`. Rodar o mesmo payload pela outra rota é mais barato que adivinhar o campo culpado.
 
-**e) A rota sobe mídia?** Subir imagem (`POST /act_.../adimages`) e criar objeto são capacidades diferentes. Um app sem a permissão responde `(#3) Application does not have the capability`: isso é **determinístico**, não é rate limit, e retry ou `sleep` não resolvem. No conector oficial, arquivo local sobe por `ads_create_upload_url` → `curl` com os headers devolvidos → `ads_finalize_upload` (vídeo: espere `ready` em `ads_get_ad_videos` antes do creative); `ads_creative_upload_media` com `upload_source: URL` exige URL pública. **Escolha a rota de upload no plano, antes de executar.**
+**e) A rota sobe mídia?** Subir imagem (`POST /act_.../adimages`) e criar objeto são capacidades diferentes. Um app sem a permissão responde `(#3) Application does not have the capability`: isso é **determinístico**, não é rate limit, e retry ou `sleep` não resolvem. No conector oficial, arquivo local sobe por `ads_create_upload_url` → `curl` com os headers devolvidos → `ads_finalize_upload` (vídeo: espere `ready` em `ads_get_ad_videos` antes do creative); se vier recusa de "gradually rolled out", o app ainda não tem essa ferramenta: suba por link. `ads_creative_upload_media` com `upload_source: URL` exige link público que devolva o arquivo. **Google Drive serve**, com o arquivo aberto para "qualquer pessoa com o link" e a URL no formato `https://drive.usercontent.google.com/download?id=<FILE_ID>&export=download&confirm=t`; o link comum (`/file/d/.../view`) devolve uma página, e a Meta recusa como "Corrupt Video". **Escolha a rota de upload no plano, antes de executar.**
 
 ### As rotas deste plugin
 
@@ -218,7 +218,7 @@ Em todo input com `items[]`, um campo na raiz vale para todos os itens e o mesmo
 
 - Precisa de Python 3 com `requests` e de rede para `graph.facebook.com`. Sem isso, use o conector oficial.
 - Dynamic Creative complexo pede script dedicado.
-- `video_url` precisa ser link público e direto do arquivo (Drive e Dropbox não servem): a Meta baixa sozinha, e o runner espera até 10 minutos o vídeo ficar pronto. Se o tempo esgotar, o vídeo já subiu: repita com o `video_id` do erro. Arquivo local não entra pelo runner; use o conector (1e).
+- `video_url` precisa ser link público que devolva o arquivo. Link do Google Drive serve, se o arquivo estiver aberto para qualquer pessoa com o link (o runner converte para o de download): a Meta baixa sozinha, e o runner espera até 10 minutos o vídeo ficar pronto. Se o tempo esgotar, o vídeo já subiu: repita com o `video_id` do erro. Arquivo local não entra pelo runner; use o conector (1e).
 - Só faz os jobs da tabela acima. Criar campanha, pausar, ativar, renomear, mudar orçamento ou público e criar formulário vão pelo conector ou pelo Graph.
 - O job `adsets` exige `daily_budget`, então não serve para conjunto em CBO, e **ignora sem avisar** campos fora do template (`destination_type`, `bid_amount`, `frequency_control_specs`, `regional_regulation_identities`). Precisando deles, outra rota.
 - O CTA é sempre `LEARN_MORE`, menos em `existing_post_ads`.
