@@ -24,6 +24,7 @@ import run_meta_job  # noqa: E402
 TEMPLATES = sorted(p.name.replace(".template.json", "") for p in (SKILL / "templates").glob("*.template.json"))
 BASE = None  # set in main() from the context, so the version lives only in meta_ads_core
 SENT = []
+VIDEO_STATUS = []  # answers of the status reads, in order; empty: ready
 
 
 class Response:
@@ -43,6 +44,8 @@ def fake_graph(method, url, params=None, data=None, files=None, headers=None, ti
     if method == "GET":
         if path.endswith("/adsets"):
             return Response({"data": [{"id": "1", "name": "07 - Broad"}, {"id": "2", "name": "sem número"}]})
+        if (params or {}).get("fields") == "status":
+            return Response({"status": {"video_status": VIDEO_STATUS.pop(0) if VIDEO_STATUS else "ready"}})
         return Response({"picture": "https://example.com/thumb.jpg"})
     if path.endswith("/copies"):
         return Response({"copied_campaign_id": "c1", "copied_adset_id": "s1", "copied_ad_id": "a1"})
@@ -142,11 +145,40 @@ def main():
     check(all(c["instagram_user_id"] == "77" and c["object_id"] == "9" for c in creatives),
           "existing_post_ads: creative uses the IG account and the page")
 
+    drive = "https://drive.usercontent.google.com/download?id=abc-1_D&export=download&confirm=t"
+    for url in ("https://drive.google.com/file/d/abc-1_D/view?usp=sharing", "https://drive.google.com/open?id=abc-1_D",
+                "https://drive.google.com/uc?export=download&id=abc-1_D", drive):
+        check(meta_ads_core.direct_download_url(url) == drive, f"Drive link becomes a download link: {url}")
+
+    VIDEO_STATUS[:] = ["processing", "ready"]
     rc, report, sent = run("video_ads", execute=True)
+    uploads = [data for method, path, data in sent if path == "act_123/advideos"]
+    check(len(uploads) == 1 and uploads[0].get("file_url") == "https://example.com/criativos/ad02.mp4"
+          and "source" not in uploads[0], f"video_ads: the URL goes in file_url: {uploads}")
+    check(not VIDEO_STATUS, "video_ads: waits until the uploaded video is ready")
     check(report["status"] == "ok" and report["result"]["ok"] == 2, f"video_ads: {report['result']}")
     spec = json.loads([d for m, p, d in sent if p == "act_123/adcreatives"][0]["object_story_spec"])
     check(spec["page_id"] == "9" and spec["instagram_user_id"] == "77" and "video_data" in spec,
           "video_ads: story spec carries page, IG account and video")
+
+    VIDEO_STATUS[:] = ["error"]
+    rc, report, sent = run("video_ads", execute=True)
+    check("failed to process" in str(report["result"]["items"][1].get("error"))
+          and len([1 for _, path, _ in sent if path == "act_123/adcreatives"]) == 1,
+          f"video_ads: a video that fails gets no creative: {report['result']}")
+
+    VIDEO_STATUS[:] = ["processing"]
+    meta_ads_core.VIDEO_READY_TIMEOUT_SECONDS = 0
+    rc, report, sent = run("video_ads", execute=True)
+    check("Do not upload it again" in str(report["result"]["items"][1].get("error")),
+          f"video_ads: a timeout names the video to reuse: {report['result']}")
+
+    for name in ("video_ads", "image_ads"):
+        _, report, _ = run(name, execute=False)
+        specs = [c["params"].get("degrees_of_freedom_spec") for c in report["planned_calls"]
+                 if c["path"] == "act_123/adcreatives"]
+        check(specs and all(s and json.loads(s)["creative_features_spec"]["product_extensions"]["enroll_status"]
+                            == "OPT_OUT" for s in specs), f"{name}: creative opts out of product_extensions: {specs}")
 
     for f in failures:
         print("FAILED:", f)

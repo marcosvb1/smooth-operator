@@ -17,11 +17,22 @@ import requests
 
 
 CONFIG_ENV = "ADS_OPS_CONFIG"
-DEFAULT_API_VERSION = "v25.0"
+DEFAULT_API_VERSION = "v27.0"
 TIMEOUT_SECONDS = 30
 MAX_RETRIES = 3  # só GET repete
 PACING_SECONDS = 0.3  # pausa depois de cada chamada bem-sucedida
+VIDEO_READY_TIMEOUT_SECONDS = 600
+VIDEO_POLL_SECONDS = 10
 CONFIG_FILENAME = "ads-ops.local.json"
+# Desde a v27, omitir product_extensions deixa a Meta pôr produtos do catálogo sob o
+# anúncio. Só imagem única e vídeo único são elegíveis (references/versoes-api.md).
+NO_PRODUCT_EXTENSIONS = json.dumps(
+    {
+        "creative_features_spec": {
+            "product_extensions": {"enroll_status": "OPT_OUT", "action_metadata": {"type": "MANUAL"}}
+        }
+    }
+)
 
 
 class MetaAdsError(RuntimeError):
@@ -157,6 +168,17 @@ def adset_number(name: Any) -> int:
     return int(match.group(1)) if match else 0
 
 
+def direct_download_url(url: str) -> str:
+    """Turns a Google Drive share link into its download link: the share link answers an
+    HTML page, which Meta refuses as a corrupt video. Any other URL is returned as is."""
+    match = re.match(
+        r"https://(?:drive|docs)\.google\.com/(?:file/d/|(?:open|uc)\?(?:[^#]*&)?id=)([\w-]+)", url
+    )
+    if not match:
+        return url
+    return f"https://drive.usercontent.google.com/download?id={match[1]}&export=download&confirm=t"
+
+
 class MetaAdsClient:
     def __init__(self, context: ProfileContext, dry_run: bool = True) -> None:
         self.context = context
@@ -280,13 +302,33 @@ class MetaAdsClient:
             folder.rmdir()
 
     def upload_video_from_url(self, video_url: str, title: str) -> str:
+        """Meta fetches the file itself, so the URL must be public and direct. Waits until
+        the video is ready: a creative made from a video still processing is refused."""
         data = self._write(
-            f"{self.context.ad_account}/advideos", {"source": video_url, "title": title}
+            f"{self.context.ad_account}/advideos", {"file_url": direct_download_url(video_url), "title": title}
         )
-        return str(data["id"])
+        video_id = str(data["id"])
+        if not self.dry_run:
+            self.wait_for_video(video_id)
+        return video_id
+
+    def wait_for_video(self, video_id: str) -> None:
+        deadline = time.monotonic() + VIDEO_READY_TIMEOUT_SECONDS
+        while True:
+            status = self._read(video_id, {"fields": "status"}).get("status", {}).get("video_status")
+            if status == "ready":
+                return
+            if status in {"error", "upload_failed", "expired"}:
+                raise MetaAdsError(f"Video {video_id} failed to process: {status}")
+            if time.monotonic() >= deadline:
+                raise MetaAdsError(
+                    f"Video {video_id} was uploaded but is still {status}. "
+                    f"Do not upload it again: rerun with video_id {video_id} instead of video_url."
+                )
+            time.sleep(VIDEO_POLL_SECONDS)
 
     def get_video_thumbnail(self, video_id: str) -> str:
-        if self.dry_run:
+        if video_id.startswith("dry_"):  # upload simulado: ainda não há vídeo para ler
             return f"https://example.com/{video_id}.jpg"
 
         thumb = self._read(video_id, {"fields": "picture"}).get("picture")
@@ -354,7 +396,9 @@ class MetaAdsClient:
             "image_url": thumbnail_url,
             "call_to_action": {"type": "LEARN_MORE", "value": {"link": link}},
         }
-        return self._create_creative(name, url_tags, {"video_data": video_data})
+        return self._create_creative(
+            name, url_tags, {"video_data": video_data}, degrees_of_freedom_spec=NO_PRODUCT_EXTENSIONS
+        )
 
     def create_creative_image_link_data(
         self,
@@ -370,7 +414,9 @@ class MetaAdsClient:
             "image_hash": image_hash,
             "call_to_action": {"type": "LEARN_MORE", "value": {"link": link}},
         }
-        return self._create_creative(name, url_tags, {"link_data": link_data})
+        return self._create_creative(
+            name, url_tags, {"link_data": link_data}, degrees_of_freedom_spec=NO_PRODUCT_EXTENSIONS
+        )
 
     def create_creative_asset_feed(
         self,
@@ -466,7 +512,7 @@ class MetaAdsClient:
         and creatives wired). level is a COPY_LEVELS key; options may carry
         rename_strategy/prefix/suffix, status_option, the parent id and, for levels with
         children, deep_copy, start_time and end_time. Missing ones use COPY_DEFAULTS.
-        Limits: deep copy of a campaign clones at most 3 adsets synchronously, 51 async.
+        Limits: a synchronous deep copy takes fewer than 3 child objects (51 if async, not used here).
         Returns the report row: the copied id and, for levels with children, ad_object_ids.
         """
         spec = COPY_LEVELS[level]
