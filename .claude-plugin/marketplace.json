@@ -77,6 +77,25 @@
       "skills": [
         "./quero-que-desenhe"
       ]
+    },
+    {
+      "name": "animated-numbers",
+      "source": "./skills",
+      "strict": false,
+      "description": "Picks and builds the right animation for a number (count-up, odometer, rolling digits, split-flap, ticker and more) for dashboards, landing pages and videos: 24 dependency-free effects plus a tested guide to open source libraries.",
+      "version": "0.1.0",
+      "category": "development",
+      "keywords": [
+        "animation",
+        "numbers",
+        "counter",
+        "odometer",
+        "dashboard",
+        "motion"
+      ],
+      "skills": [
+        "./animated-numbers"
+      ]
     }
   ]
 }
